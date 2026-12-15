@@ -20,7 +20,7 @@ input:disabled{opacity:.65}label{display:block;font-size:14px;color:var(--mute)}
 </style></head><body>
 <style>
 #app{display:grid;grid-template-columns:minmax(0,1fr)}
-#stage{position:sticky;top:0;z-index:2;height:46vh;min-height:300px;background:var(--blue);color:#fff;overflow:hidden}
+#stage{position:sticky;top:0;z-index:2;height:54vh;height:54svh;min-height:300px;background:var(--blue);color:#fff;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
 #stage h1{position:absolute;left:16px;top:12px;pointer-events:none}
 #tip{position:absolute;left:16px;top:42px;font-size:13px;pointer-events:none}
@@ -33,11 +33,12 @@ input:disabled{opacity:.65}label{display:block;font-size:14px;color:var(--mute)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #dims input{font-size:22px;font-weight:700;min-height:54px}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px;color:var(--ink)}.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--cubg)}
-@media(min-width:960px){#app{grid-template-columns:minmax(0,1fr) 420px}#stage{height:100vh;height:100dvh}#side{border-left:1px solid var(--line)}#stage h1{font-size:30px;left:28px;top:22px}#tip{left:28px;top:64px;font-size:15px}}
+#stage.full{position:fixed;inset:0;height:auto;z-index:9}@media(max-width:959px){#stage h1{font-size:18px;top:10px}#tip{top:34px}#stage.full #views{bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
+@media(min-width:960px){#vf{display:none}#app{grid-template-columns:minmax(0,1fr) 420px}#stage{height:100vh;height:100dvh}#side{border-left:1px solid var(--line)}#stage h1{font-size:30px;left:28px;top:22px}#tip{left:28px;top:64px;font-size:15px}}
 </style>
 <div id="app">
-<div id="stage"><canvas id="cv" aria-label="3D 空間，可拖曳旋轉"></canvas><h1>空間冷氣模擬器</h1><p id="tip">拖空白處旋轉，拖物件移動，兩指縮放<br>地面顏色：藍＝冷風足，橘＝偏弱</p><div id="load">3D 載入中…</div>
-<div id="views"><button id="v3" aria-pressed="true">立體</button><button id="vt" aria-pressed="false">俯視</button><button id="vc" aria-pressed="true">冷風</button><button id="vl" aria-pressed="true">標示</button></div></div>
+<div id="stage"><canvas id="cv" aria-label="3D 空間，可拖曳旋轉"></canvas><h1>空間冷氣模擬器</h1><p id="tip">拖空白處旋轉、兩指縮放，點冷氣看名稱和米數<br>地面：藍＝冷風足，橘＝偏弱</p><div id="load">3D 載入中…</div>
+<div id="views"><button id="v3" aria-pressed="true">立體</button><button id="vt" aria-pressed="false">俯視</button><button id="vc" aria-pressed="true">冷風</button><button id="vl" aria-pressed="true">標示</button><button id="vf" aria-pressed="false">放大</button></div></div>
 <div id="side">
 <section id="dims"><label style="margin-bottom:16px">打開方案<select id="saved"><option value="">尚無方案</option></select></label><h2>空間尺寸（公尺）</h2>
 <div class="g3"><label>長<input id="L" type="number" inputmode="decimal" step="0.01" min="0.5"></label><label>寬<input id="W" type="number" inputmode="decimal" step="0.01" min="0.5"></label><label>高<input id="H" type="number" inputmode="decimal" step="0.01" min="1.8"></label></div>
@@ -154,16 +155,21 @@ const init3=()=>{if(!window.THREE)return $('load').textContent='3D 元件載入�
  $('load').remove();r.outputEncoding=THREE.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
  const sc=new THREE.Scene();sc.background=new THREE.Color(0x0f5ca8);const cam=new THREE.PerspectiveCamera(38,1,.1,400);
  sc.add(new THREE.HemisphereLight(0xffffff,0xb9c8d8,.72));const sun=new THREE.DirectionalLight(0xfff3e0,.5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sc.add(sun,sun.target);
- three={r,sc,cam,sun,g:null,th:.55,ph:.85,z:1,top:false,hit:[]};
+ three={r,sc,cam,sun,g:null,th:home(),ph:.62,z:1,top:false,hit:[]};
  const size=()=>{const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw()};
  const ro=new ResizeObserver(size);ro.observe(c);build();size();bind(c)};
+const home=()=>{const tall=($('cv').clientWidth||1)/($('cv').clientHeight||1)<.8;return(S.W>S.L)!==tall?Math.PI/2-.32:.32};
 let raf=0;const draw=()=>{if(three&&!raf)raf=requestAnimationFrame(()=>{raf=0;const{cam,r,sc}=three,a=cam.aspect,f=Math.tan(cam.fov*Math.PI/360);
  const ph=three.top?.001:three.ph,th=three.top?(a<1&&S.L>S.W||a>1&&S.W>S.L*1.2?Math.PI/2:0):three.th;
  // 逐角投影，剛好把空間框進畫面
  const b=new THREE.Vector3(Math.sin(ph)*Math.sin(th),Math.cos(ph),Math.sin(ph)*Math.cos(th)),t=new THREE.Vector3(S.L/2,S.H*.4,S.W/2);
  cam.position.copy(t).addScaledVector(b,10);cam.lookAt(t);const rx=new THREE.Vector3(1,0,0).applyQuaternion(cam.quaternion),uy=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion);let D=1;
- for(const x of[-.7,S.L+.7])for(const y of[0,S.H])for(const z of[-.7,S.W+.7]){const p=new THREE.Vector3(x,y,z).sub(t);D=Math.max(D,p.dot(b)+Math.abs(p.dot(rx))/(f*a*.94),p.dot(b)+Math.abs(p.dot(uy))/(f*.74))}
- cam.position.copy(t).addScaledVector(b,D*three.z);cam.lookAt(t);r.render(sc,cam)})};
+ for(const x of[-.7,S.L+.7])for(const y of[0,S.H])for(const z of[-.7,S.W+.7]){const p=new THREE.Vector3(x,y,z).sub(t);D=Math.max(D,p.dot(b)+Math.abs(p.dot(rx))/(f*a*.96),p.dot(b)+Math.abs(p.dot(uy))/(f*(innerWidth<960?.72:.78)))}
+ cam.position.copy(t).addScaledVector(b,D*three.z);cam.lookAt(t);
+ // 標籤互相蓋到時往上或往下錯開
+ cam.updateMatrixWorld();const E=cam.projectionMatrix.elements,put=[],ls=[];three.g.traverse(o=>o.isSprite&&ls.push(o));
+ ls.map(o=>({o,p:o.position.clone().project(cam),w:o.scale.x*E[0],h:o.scale.y*E[5]})).sort((a,b)=>a.p.y-b.p.y).forEach(q=>{const hit=y=>put.some(k=>Math.abs(k.x-q.p.x)<(k.w+q.w)/2&&Math.abs(k.y-y)<(k.h+q.h)/2*1.06);let y=q.p.y;for(let i=1;i<60&&hit(y);i++)y=q.p.y+(i%2?1:-1)*Math.ceil(i/2)*q.h*.2;put.push({x:q.p.x,y,w:q.w,h:q.h});const ex=q.p.x+q.w/2>.98?q.p.x+q.w/2-.98:q.p.x-q.w/2<-.98?q.p.x-q.w/2+.98:0;q.o.center.set(.5+ex/q.w,.5-(y-q.p.y)/q.h)});
+ r.render(sc,cam)})};
 const txt=(s,bg='#fff',fg='#10233a',k=1)=>{const c=document.createElement('canvas'),x=c.getContext('2d'),f='700 44px "Noto Sans TC","PingFang TC",sans-serif';x.font=f;c.width=Math.ceil(x.measureText(s).width)+36;c.height=68;x.font=f;x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.fillStyle=fg;x.textBaseline='middle';x.fillText(s,18,36);
  const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;t.encoding=THREE.sRGBEncoding;const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,sizeAttenuation:false,depthTest:false,toneMapped:false}));const h=(innerWidth<960?.034:.026)*k;m.scale.set(h*c.width/c.height,h,1);m.renderOrder=9;return m};
 const build=()=>{if(!three)return;const{sc}=three;if(three.g){sc.remove(three.g);three.g.traverse(o=>{o.geometry&&!o.isSprite&&o.geometry.dispose();if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose()}})}
@@ -193,10 +199,10 @@ const build=()=>{if(!three)return;const{sc}=three;if(three.g){sc.remove(three.g)
   else if(x.t==='lamp'){const b=box(w,h,d,m({transparent:true,opacity:.42,emissive:0xfff3c4,emissiveIntensity:on?.2:.5,depthWrite:false}),0,h/2,0,G);b.castShadow=b.receiveShadow=false}
   else{box(w,h,d,m(x.t==='part'?{transparent:true,opacity:.72}:{}),0,h/2,0,G)}
   G.traverse(o=>o.userData.id=x.id);g.add(G);three.hit.push(G);
-  if(opt.lab&&(x.kw||on)){const pr=x.kw&&R.pipes.find(p=>p.u===x).r,q=pr?'・'+pr.take+' 米':'',s=on?txt(label(x)+q,'#b04a1c','#fff'):txt(n1(x.kw)+' kW'+q);s.position.set(px,x.y+h+.35,pz);g.add(s)}}
+  if(opt.lab&&(x.kw||on)){const pr=x.kw&&R.pipes.find(p=>p.u===x).r,q=pr?'・'+pr.take+' 米':'',s=on?txt(label(x)+q,'#b04a1c','#fff'):txt(n1(x.kw)+(innerWidth<960?'':' kW'+q));s.position.set(px,x.y+h+.35,pz);g.add(s)}}
  for(const{u,r}of R.pipes)if(r){for(let i=1;i<r.pts.length;i++){const a=new THREE.Vector3(...r.pts[i-1]),b=new THREE.Vector3(...r.pts[i]),d=a.distanceTo(b);if(d<.01)continue;const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,d,10),mat(0xd9682f,{roughness:.4,metalness:.2}));p.position.copy(a).lerp(b,.5);p.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());g.add(p);const j=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),p.material.clone());j.position.copy(b);g.add(j)}}
  if(opt.lab&&three.top&&Z.length>1)Z.forEach(z=>{const c=z.p.reduce((a,b)=>[Math.max(a[0],b[0]),Math.max(a[1],b[1])],[0,0]),t=txt(z.n,'#ffe3d2','#8a3310');t.position.set(c[0]-1.3,H,c[1]-.5);g.add(t)});
- if(opt.lab){for(const[s,x,y,z]of[['長 '+S.L+' m',L/2,0,W+.5],['寬 '+S.W+' m',L+.5,0,W/2],...(three.top?[]:[['高 '+S.H+' m',0,H*.55,W]])]){const t=txt(S.zones?'全'+s:s,'#0a3f76','#fff');t.position.set(x,y,z);g.add(t)}}
+ if(opt.lab&&!(S.zones&&innerWidth<960)){for(const[s,x,y,z]of[['長 '+S.L+' m',L/2,0,W+.5],['寬 '+S.W+' m',L+.5,0,W/2],...(three.top?[]:[['高 '+S.H+' m',0,H*.55,W]])]){const t=txt(S.zones?'全'+s:s,'#0a3f76','#fff');t.position.set(x,y,z);g.add(t)}}
  const s=three.sun;s.position.set(L*.3,H+8,W+6);s.target.position.set(L/2,0,W/2);const q=Math.max(L,W)*.75+2;Object.assign(s.shadow.camera,{left:-q,right:q,top:q,bottom:-q,near:.5,far:60+q});s.shadow.camera.updateProjectionMatrix();
  sc.add(g);draw()};
 const bind=c=>{const P=new Map(),rc=new THREE.Raycaster();let drag=null,pin=0;
@@ -261,9 +267,10 @@ $('add').replaceChildren(...Object.entries(T).map(([t,d])=>{const b=el('button',
 $('undo').onclick=()=>{const u=undo.pop();if(u){S=JSON.parse(u);if(!it(sel))sel=null;all()}};
 $('clear').onclick=()=>{push();S.items=[];sel=null;sample=false;all()};
 const pr=(b,v)=>$(b).setAttribute('aria-pressed',v);
-$('v3').onclick=()=>{if(three){three.top=false;three.z=1;three.th=.55;three.ph=.85;build()}pr('v3',true);pr('vt',false)};
+$('v3').onclick=()=>{if(three){three.top=false;three.z=1;three.th=home();three.ph=.62;build()}pr('v3',true);pr('vt',false)};
 $('vt').onclick=()=>{if(three){three.top=true;three.z=1;build()}pr('v3',false);pr('vt',true)};
-$('vc').onclick=()=>{opt.cold=!opt.cold;pr('vc',opt.cold);build()};$('vl').onclick=()=>{opt.lab=!opt.lab;pr('vl',opt.lab);build()};
+$('vc').onclick=()=>{opt.cold=!opt.cold;pr('vc',opt.cold);build()};$('vf').onclick=e=>{const f=$('stage').classList.toggle('full');document.documentElement.style.overflow=f?'hidden':'';pr('vf',f);e.currentTarget.textContent=f?'縮小':'放大';if(three){three.z=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{three.th=home();draw()}))}};
+$('vl').onclick=()=>{opt.lab=!opt.lab;pr('vl',opt.lab);build()};
 const summary=()=>[S.name||'未命名',`尺寸：長 ${S.L} × 寬 ${S.W} × 高 ${S.H} m，${R.ping.toFixed(2)} 坪`,`建議 ${n1(R.lo)}–${n1(R.hi)} kW，已配 ${n1(R.have)} kW`,...R.pipes.map(({u,r})=>`${label(u)}${u.wall?wname(u.wall):'天花'}：`+(r?`${r.seg.map(n1).join('+')}＝${n1(r.sum)}，抓 ${r.take} 米${u.hand?'（手寫單 '+n1(u.hand)+' 米）':''}`:'未指定室外機')),...warns().map(w=>'※ '+w),'（估算值，以師傅現勘為準）'].join('\n');
 const cp=async(b,f,t)=>{const v=f();try{await navigator.clipboard.writeText(v);b.textContent='已複製'}catch(x){let a=$('cpt');if(!a){a=el('textarea',{id:'cpt',readOnly:true,rows:8});a.style.cssText='width:100%;margin-top:10px;font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)';b.parentNode.after(a)}a.value=v;a.select();b.textContent='請長按下方文字複製'}setTimeout(()=>b.textContent=t,2500)};
 $('copy').onclick=e=>cp(e.currentTarget,summary,'複製摘要');
@@ -279,7 +286,7 @@ let BUILT=[];let db=null,mine=[],docs=BUILT;const merge=()=>{docs=[...BUILT.filt
 const good=d=>d&&+d.L>0&&+d.W>0&&+d.H>0&&Array.isArray(d.items);
 const load=(i,d)=>{const c=JSON.parse(JSON.stringify(d));S={name:String(c.name||''),L:+c.L,W:+c.W,H:+c.H,base:+c.base||500,west:!!c.west,top:!!c.top,open:!!c.open,spare:isFinite(+c.spare)?+c.spare:1,items:[]};if(Array.isArray(c.zones)&&c.zones.length)S.zones=c.zones.map(z=>({n:String(z.n||''),m2:+z.m2||0,pts:(z.pts||[]).map(Number)}));
  for(const x of c.items)if(T[x.t]){const y=mk(x.t,x.n?{n:String(x.n)}:{});for(const k in x)if(k!=='t')y[k]=typeof y[k]==='number'&&k!=='id'?(isFinite(+x[k])?+x[k]:y[k]):x[k];S.items.push(y)}
- cur=i;ver=+d.updated||0;sample=false;undo=[];sel=(S.items.find(x=>T[x.t].ac)||{}).id||null;all();dirty=false;menu()};
+ cur=i;ver=+d.updated||0;sample=false;undo=[];sel=(S.items.find(x=>T[x.t].ac)||{}).id||null;all();dirty=false;if(three){three.z=1;three.th=home();draw()}menu()};
 const menu=()=>{$('saved').replaceChildren(el('option',{value:'',textContent:docs.length?'選一個方案打開':'尚無方案'}),...docs.map(d=>el('option',{value:d.id,textContent:d.data.name||'未命名'})));$('saved').value=docs.some(d=>d.id===cur)?cur:'';$('del').disabled=!mine.some(d=>d.id===cur)};
 const save=async neu=>{const i=neu||!cur?'r'+Date.now().toString(36):cur;if(neu)S.name=(S.name||'未命名')+'（複本）';say('儲存中…');
  try{const v={...JSON.parse(JSON.stringify(S)),updated:Date.now()};if(db)await db.doc('rooms/'+i).set(v);else{const m=[{id:i,data:v},...mine.filter(d=>d.id!==i)];localStorage.setItem('room-sim-list',JSON.stringify(m));mine=m;merge()}cur=i;sample=false;dirty=false;form();keep();menu();say('已儲存「'+(S.name||'未命名')+'」'+(db?'。':'在這台裝置的瀏覽器。換裝置看不到，清除瀏覽資料會不見。'))}catch(e){say('沒有存成功，請再按一次。')}};
