@@ -24,7 +24,7 @@ input:disabled{opacity:.65}label{display:block;font-size:14px;color:var(--mute)}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
 #stage h1{position:absolute;left:16px;top:12px;pointer-events:none}
 #tip{position:absolute;left:16px;top:42px;font-size:13px;pointer-events:none}
-#views{position:absolute;right:12px;bottom:12px;left:12px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+#stage{touch-action:none;-webkit-user-select:none;user-select:none}#zoom{position:absolute;right:12px;top:50%;transform:translateY(-60%);display:grid;gap:6px}#zoom button{width:46px;min-height:46px;padding:0;font-size:24px;line-height:1;background:#0a3f76;border-color:#5c94cc;color:#fff}#stage button{touch-action:manipulation}#views button{pointer-events:auto}#views{pointer-events:none;position:absolute;right:12px;bottom:12px;left:12px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 #views button{background:#0a3f76;border-color:#5c94cc;color:#fff;font-size:14px}
 #views button[aria-pressed=true]{background:#fff;color:#0a3f76;border-color:#fff}
 #load{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
@@ -37,8 +37,9 @@ input:disabled{opacity:.65}label{display:block;font-size:14px;color:var(--mute)}
 @media(min-width:960px){#vf{display:none}#app{grid-template-columns:minmax(0,1fr) 420px}#stage{height:100vh;height:100dvh}#side{border-left:1px solid var(--line)}#stage h1{font-size:30px;left:28px;top:22px}#tip{left:28px;top:64px;font-size:15px}}
 </style>
 <div id="app">
-<div id="stage"><canvas id="cv" aria-label="3D 空間，可拖曳旋轉"></canvas><h1>空間冷氣模擬器</h1><p id="tip">拖空白處旋轉、兩指縮放，點冷氣看名稱和米數<br>地面：藍＝冷風足，橘＝偏弱</p><div id="load">3D 載入中…</div>
-<div id="views"><button id="v3" aria-pressed="true">立體</button><button id="vt" aria-pressed="false">俯視</button><button id="vc" aria-pressed="true">冷風</button><button id="vl" aria-pressed="true">標示</button><button id="vf" aria-pressed="false">放大</button></div></div>
+<div id="stage"><canvas id="cv" aria-label="3D 空間，可拖曳旋轉"></canvas><h1>空間冷氣模擬器</h1><p id="tip">單指旋轉，兩指縮放和平移；點選物件後可拖動<br>地面：藍＝冷風足，橘＝偏弱</p><div id="load">3D 載入中…</div>
+<div id="zoom"><button id="zi" aria-label="放大畫面">＋</button><button id="zo" aria-label="縮小畫面">－</button></div>
+<div id="views"><button id="v3" aria-pressed="true">立體</button><button id="vt" aria-pressed="false">俯視</button><button id="vc" aria-pressed="true">冷風</button><button id="vl" aria-pressed="true">標示</button><button id="vf" aria-pressed="false">全螢幕</button></div></div>
 <div id="side">
 <section id="dims"><label style="margin-bottom:16px">打開方案<select id="saved"><option value="">尚無方案</option></select></label><h2>空間尺寸（公尺）</h2>
 <div class="g3"><label>長<input id="L" type="number" inputmode="decimal" step="0.01" min="0.5"></label><label>寬<input id="W" type="number" inputmode="decimal" step="0.01" min="0.5"></label><label>高<input id="H" type="number" inputmode="decimal" step="0.01" min="1.8"></label></div>
@@ -155,9 +156,12 @@ const init3=()=>{if(!window.THREE)return $('load').textContent='3D 元件載入�
  $('load').remove();r.outputEncoding=THREE.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
  const sc=new THREE.Scene();sc.background=new THREE.Color(0x0f5ca8);const cam=new THREE.PerspectiveCamera(38,1,.1,400);
  sc.add(new THREE.HemisphereLight(0xffffff,0xb9c8d8,.72));const sun=new THREE.DirectionalLight(0xfff3e0,.5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sc.add(sun,sun.target);
- three={r,sc,cam,sun,g:null,th:home(),ph:.62,z:1,top:false,hit:[]};
+ three={r,sc,cam,sun,g:null,th:home(),ph:.62,z:1,top:false,hit:[],pan:new THREE.Vector3()};
  const size=()=>{const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw()};
  const ro=new ResizeObserver(size);ro.observe(c);build();size();bind(c)};
+const reset=()=>{three.z=1;three.pan.set(0,0,0)};
+// 以畫面上某一點為中心縮放；dx、dy 是同時平移的距離
+const zoom=(k,mx=0,my=0,dx=0,dy=0)=>{if(!three||!three.rx)return;const o=three.z,z=clamp(o*k,.12,2.5),p=three.px;three.pan.addScaledVector(three.rx,mx*(o-z)*p-dx*z*p).addScaledVector(three.uy,-my*(o-z)*p+dy*z*p);const q=Math.max(S.L,S.W,S.H);for(const a of'xyz')three.pan[a]=Math.max(-q,Math.min(q,three.pan[a]));three.z=z;draw()};
 const home=()=>{const tall=($('cv').clientWidth||1)/($('cv').clientHeight||1)<.8;return(S.W>S.L)!==tall?Math.PI/2-.32:.32};
 let raf=0;const draw=()=>{if(three&&!raf)raf=requestAnimationFrame(()=>{raf=0;const{cam,r,sc}=three,a=cam.aspect,f=Math.tan(cam.fov*Math.PI/360);
  const ph=three.top?.001:three.ph,th=three.top?(a<1&&S.L>S.W||a>1&&S.W>S.L*1.2?Math.PI/2:0):three.th;
@@ -165,7 +169,7 @@ let raf=0;const draw=()=>{if(three&&!raf)raf=requestAnimationFrame(()=>{raf=0;co
  const b=new THREE.Vector3(Math.sin(ph)*Math.sin(th),Math.cos(ph),Math.sin(ph)*Math.cos(th)),t=new THREE.Vector3(S.L/2,S.H*.4,S.W/2);
  cam.position.copy(t).addScaledVector(b,10);cam.lookAt(t);const rx=new THREE.Vector3(1,0,0).applyQuaternion(cam.quaternion),uy=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion);let D=1;
  for(const x of[-.7,S.L+.7])for(const y of[0,S.H])for(const z of[-.7,S.W+.7]){const p=new THREE.Vector3(x,y,z).sub(t);D=Math.max(D,p.dot(b)+Math.abs(p.dot(rx))/(f*a*.96),p.dot(b)+Math.abs(p.dot(uy))/(f*(innerWidth<960?.72:.78)))}
- cam.position.copy(t).addScaledVector(b,D*three.z);cam.lookAt(t);
+ three.rx=rx;three.uy=uy;three.px=2*D*f/($('cv').clientHeight||1);t.add(three.pan);cam.position.copy(t).addScaledVector(b,D*three.z);cam.lookAt(t);
  // 標籤互相蓋到時往上或往下錯開
  cam.updateMatrixWorld();const E=cam.projectionMatrix.elements,put=[],ls=[];three.g.traverse(o=>o.isSprite&&ls.push(o));
  ls.map(o=>({o,p:o.position.clone().project(cam),w:o.scale.x*E[0],h:o.scale.y*E[5]})).sort((a,b)=>a.p.y-b.p.y).forEach(q=>{const hit=y=>put.some(k=>Math.abs(k.x-q.p.x)<(k.w+q.w)/2&&Math.abs(k.y-y)<(k.h+q.h)/2*1.06);let y=q.p.y;for(let i=1;i<60&&hit(y);i++)y=q.p.y+(i%2?1:-1)*Math.ceil(i/2)*q.h*.2;put.push({x:q.p.x,y,w:q.w,h:q.h});const ex=q.p.x+q.w/2>.98?q.p.x+q.w/2-.98:q.p.x-q.w/2<-.98?q.p.x-q.w/2+.98:0;q.o.center.set(.5+ex/q.w,.5-(y-q.p.y)/q.h)});
@@ -205,20 +209,30 @@ const build=()=>{if(!three)return;const{sc}=three;if(three.g){sc.remove(three.g)
  if(opt.lab&&!(S.zones&&innerWidth<960)){for(const[s,x,y,z]of[['長 '+S.L+' m',L/2,0,W+.5],['寬 '+S.W+' m',L+.5,0,W/2],...(three.top?[]:[['高 '+S.H+' m',0,H*.55,W]])]){const t=txt(S.zones?'全'+s:s,'#0a3f76','#fff');t.position.set(x,y,z);g.add(t)}}
  const s=three.sun;s.position.set(L*.3,H+8,W+6);s.target.position.set(L/2,0,W/2);const q=Math.max(L,W)*.75+2;Object.assign(s.shadow.camera,{left:-q,right:q,top:q,bottom:-q,near:.5,far:60+q});s.shadow.camera.updateProjectionMatrix();
  sc.add(g);draw()};
-const bind=c=>{const P=new Map(),rc=new THREE.Raycaster();let drag=null,pin=0;
+const bind=c=>{const P=new Map(),rc=new THREE.Raycaster(),stage=$('stage');let drag=null,tap=null,two=null;
  const ray=e=>{const b=c.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),three.cam)};
- const at=(y)=>rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),new THREE.Vector3());
- c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size>1){drag=null;pin=0;return}
-  ray(e);const h=rc.intersectObjects(three.hit,true)[0];if(h){const x=it(h.object.userData.id);sel=x.id;const y=h.point.y,[a,b]=pos(x);drag={x,y,dx:a-h.point.x,dz:b-h.point.z,m:false,s:JSON.stringify(S)};panel();build()}});
+ const at=y=>rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),new THREE.Vector3());
+ const pair=()=>{const[a,b]=[...P.values()],q=c.getBoundingClientRect();return{d:Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])),x:(a[0]+b[0])/2-q.left-q.width/2,y:(a[1]+b[1])/2-q.top-q.height/2}};
+ for(const n of['touchstart','touchmove','gesturestart','gesturechange'])stage.addEventListener(n,e=>{if(!e.target.closest('button')||(e.touches&&e.touches.length>1))e.preventDefault()},{passive:false});
+ c.addEventListener('pointerdown',e=>{if(e.isPrimary){P.clear();drag=tap=two=null}try{c.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(P.size>1){if(drag&&drag.m){S=JSON.parse(drag.s);undo.pop();upd();panel()}drag=tap=null;two=P.size===2?pair():null;return}
+  tap=[e.clientX,e.clientY];ray(e);const h=rc.intersectObjects(three.hit,true)[0];
+  if(h&&h.object.userData.id===sel){const x=it(sel),[a,b]=pos(x);drag={x,y:h.point.y,dx:a-h.point.x,dz:b-h.point.z,m:false,s:JSON.stringify(S)}}});
  c.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);
-  if(P.size>1){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin)three.z=clamp(three.z*pin/d,.25,2.5);pin=d;return draw()}
-  if(drag){if(!drag.m&&Math.hypot(dx,dy)<1)return;ray(e);const q=at(drag.y);if(!q)return;if(!drag.m){drag.m=true;undo.push(drag.s)}const x=drag.x,X=q.x+drag.dx,Z=q.z+drag.dz;
+  if(P.size>1){if(P.size>2)return;const n=pair();if(two)zoom(two.d/n.d,two.x,two.y,n.x-two.x,n.y-two.y);two=n;return}
+  if(tap){if(Math.hypot(e.clientX-tap[0],e.clientY-tap[1])<8)return;tap=null}
+  if(drag){ray(e);const q=at(drag.y);if(!q)return;if(!drag.m){drag.m=true;undo.push(drag.s)}const x=drag.x,X=q.x+drag.dx,Z=q.z+drag.dz;
    if(T[x.t].wall){let best=null,now=1e9;for(const k in WL){const w=WL[k];if(w.len<x.w*.9&&k!==x.wall)continue;const a=X-w.a[0],b=Z-w.a[1],t=a*w.u[0]+b*w.u[1],d=Math.hypot(a-w.u[0]*clamp(t,0,w.len),b-w.u[1]*clamp(t,0,w.len));if(k===x.wall)now=d;if(!best||d<best[1])best=[k,d]}
     if(best[1]<now-.3)x.wall=best[0];const w=WL[x.wall];x.p=(X-w.a[0])*w.u[0]+(Z-w.a[1])*w.u[1]}else{x.x=X;x.z=Z}
    upd()}
-  else if(!three.top){three.th-=dx*.008;three.ph=clamp(three.ph-dy*.006,.1,1.5);draw()}});
- const up=e=>{P.delete(e.pointerId);pin=0;if(drag&&drag.m)panel();drag=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
- c.addEventListener('wheel',e=>{e.preventDefault();three.z=clamp(three.z*(1+Math.sign(e.deltaY)*.08),.25,2.5);draw()},{passive:false})};
+  else if(three.top)zoom(1,0,0,dx,dy);
+  else{three.th-=dx*.008;three.ph=clamp(three.ph-dy*.006,.1,1.5);draw()}});
+ const up=e=>{if(!P.delete(e.pointerId))return;if(drag&&drag.m)panel();
+  if(tap&&e.type==='pointerup'&&!P.size){ray(e);const h=rc.intersectObjects(three.hit,true)[0],n=h?h.object.userData.id:null;if(n!==sel){sel=n;panel();build()}}
+  drag=tap=two=null};
+ for(const n of['pointerup','pointercancel','lostpointercapture'])c.addEventListener(n,up);
+ c.addEventListener('wheel',e=>{e.preventDefault();const q=c.getBoundingClientRect();zoom(Math.exp(clamp(e.deltaY,-60,60)*.003),e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2)},{passive:false});
+ $('zi').onclick=()=>zoom(.75);$('zo').onclick=()=>zoom(1/.75)};
 
 // 介面
 const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
@@ -267,9 +281,9 @@ $('add').replaceChildren(...Object.entries(T).map(([t,d])=>{const b=el('button',
 $('undo').onclick=()=>{const u=undo.pop();if(u){S=JSON.parse(u);if(!it(sel))sel=null;all()}};
 $('clear').onclick=()=>{push();S.items=[];sel=null;sample=false;all()};
 const pr=(b,v)=>$(b).setAttribute('aria-pressed',v);
-$('v3').onclick=()=>{if(three){three.top=false;three.z=1;three.th=home();three.ph=.62;build()}pr('v3',true);pr('vt',false)};
-$('vt').onclick=()=>{if(three){three.top=true;three.z=1;build()}pr('v3',false);pr('vt',true)};
-$('vc').onclick=()=>{opt.cold=!opt.cold;pr('vc',opt.cold);build()};$('vf').onclick=e=>{const f=$('stage').classList.toggle('full');document.documentElement.style.overflow=f?'hidden':'';pr('vf',f);e.currentTarget.textContent=f?'縮小':'放大';if(three){three.z=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{three.th=home();draw()}))}};
+$('v3').onclick=()=>{if(three){three.top=false;reset();three.th=home();three.ph=.62;build()}pr('v3',true);pr('vt',false)};
+$('vt').onclick=()=>{if(three){three.top=true;reset();build()}pr('v3',false);pr('vt',true)};
+$('vc').onclick=()=>{opt.cold=!opt.cold;pr('vc',opt.cold);build()};$('vf').onclick=e=>{const f=$('stage').classList.toggle('full');document.documentElement.style.overflow=f?'hidden':'';pr('vf',f);e.currentTarget.textContent=f?'離開':'全螢幕';if(three){reset();requestAnimationFrame(()=>requestAnimationFrame(()=>{three.th=home();draw()}))}};
 $('vl').onclick=()=>{opt.lab=!opt.lab;pr('vl',opt.lab);build()};
 const summary=()=>[S.name||'未命名',`尺寸：長 ${S.L} × 寬 ${S.W} × 高 ${S.H} m，${R.ping.toFixed(2)} 坪`,`建議 ${n1(R.lo)}–${n1(R.hi)} kW，已配 ${n1(R.have)} kW`,...R.pipes.map(({u,r})=>`${label(u)}${u.wall?wname(u.wall):'天花'}：`+(r?`${r.seg.map(n1).join('+')}＝${n1(r.sum)}，抓 ${r.take} 米${u.hand?'（手寫單 '+n1(u.hand)+' 米）':''}`:'未指定室外機')),...warns().map(w=>'※ '+w),'（估算值，以師傅現勘為準）'].join('\n');
 const cp=async(b,f,t)=>{const v=f();try{await navigator.clipboard.writeText(v);b.textContent='已複製'}catch(x){let a=$('cpt');if(!a){a=el('textarea',{id:'cpt',readOnly:true,rows:8});a.style.cssText='width:100%;margin-top:10px;font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)';b.parentNode.after(a)}a.value=v;a.select();b.textContent='請長按下方文字複製'}setTimeout(()=>b.textContent=t,2500)};
@@ -286,7 +300,7 @@ let BUILT=[];let db=null,mine=[],docs=BUILT;const merge=()=>{docs=[...BUILT.filt
 const good=d=>d&&+d.L>0&&+d.W>0&&+d.H>0&&Array.isArray(d.items);
 const load=(i,d)=>{const c=JSON.parse(JSON.stringify(d));S={name:String(c.name||''),L:+c.L,W:+c.W,H:+c.H,base:+c.base||500,west:!!c.west,top:!!c.top,open:!!c.open,spare:isFinite(+c.spare)?+c.spare:1,items:[]};if(Array.isArray(c.zones)&&c.zones.length)S.zones=c.zones.map(z=>({n:String(z.n||''),m2:+z.m2||0,pts:(z.pts||[]).map(Number)}));
  for(const x of c.items)if(T[x.t]){const y=mk(x.t,x.n?{n:String(x.n)}:{});for(const k in x)if(k!=='t')y[k]=typeof y[k]==='number'&&k!=='id'?(isFinite(+x[k])?+x[k]:y[k]):x[k];S.items.push(y)}
- cur=i;ver=+d.updated||0;sample=false;undo=[];sel=(S.items.find(x=>T[x.t].ac)||{}).id||null;all();dirty=false;if(three){three.z=1;three.th=home();draw()}menu()};
+ cur=i;ver=+d.updated||0;sample=false;undo=[];sel=(S.items.find(x=>T[x.t].ac)||{}).id||null;all();dirty=false;if(three){reset();three.th=home();draw()}menu()};
 const menu=()=>{$('saved').replaceChildren(el('option',{value:'',textContent:docs.length?'選一個方案打開':'尚無方案'}),...docs.map(d=>el('option',{value:d.id,textContent:d.data.name||'未命名'})));$('saved').value=docs.some(d=>d.id===cur)?cur:'';$('del').disabled=!mine.some(d=>d.id===cur)};
 const save=async neu=>{const i=neu||!cur?'r'+Date.now().toString(36):cur;if(neu)S.name=(S.name||'未命名')+'（複本）';say('儲存中…');
  try{const v={...JSON.parse(JSON.stringify(S)),updated:Date.now()};if(db)await db.doc('rooms/'+i).set(v);else{const m=[{id:i,data:v},...mine.filter(d=>d.id!==i)];localStorage.setItem('room-sim-list',JSON.stringify(m));mine=m;merge()}cur=i;sample=false;dirty=false;form();keep();menu();say('已儲存「'+(S.name||'未命名')+'」'+(db?'。':'在這台裝置的瀏覽器。換裝置看不到，清除瀏覽資料會不見。'))}catch(e){say('沒有存成功，請再按一次。')}};
