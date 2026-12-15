@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>空間冷氣模擬器</title>
+<meta name="robots" content="noindex"><meta name="claude:search" content="輸入房間長寬高，加上門窗、冷氣室內機、室外機、櫃子和桌子，就會畫出可旋轉的 3D 空間。會估算坪數、建議 kW、銅管米數和冷風分布，方案可以儲存。藍底白牆、銅色管線。也可叫冷氣配置圖、空間模擬、3D 丈量工具。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a2b);--ink:light-dark(#10233a,#eaf2fb);--mute:light-dark(#4f6075,#a5b7cc);--line:light-dark(#d5dde6,#2a3e56);--soft:light-dark(#eef3f8,#14273d);--blue:#0f5ca8;--cu:light-dark(#b04a1c,#f09a6b);--cubg:#b04a1c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:22px;font-weight:900;line-height:1.2}h2{font-size:18px;font-weight:700;margin-bottom:10px}
+button,input,select{font:inherit;color:inherit;border-radius:8px;border:1px solid var(--line);background:var(--bg);min-height:44px;padding:0 12px}
+button{cursor:pointer;font-weight:500}input,select{width:100%}
+button.main{background:var(--cubg);border-color:var(--cubg);color:#fff}
+:focus-visible{outline:3px solid #f2a35e;outline-offset:2px}
+input:disabled{opacity:.65}label{display:block;font-size:14px;color:var(--mute)}label input,label select{color:var(--ink);font-size:16px;margin-top:3px}
+.note{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{display:grid;grid-template-columns:minmax(0,1fr)}
+#stage{position:sticky;top:0;z-index:2;height:46vh;min-height:300px;background:var(--blue);color:#fff;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+#stage h1{position:absolute;left:16px;top:12px;pointer-events:none}
+#tip{position:absolute;left:16px;top:42px;font-size:13px;pointer-events:none}
+#views{position:absolute;right:12px;bottom:12px;left:12px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+#views button{background:#0a3f76;border-color:#5c94cc;color:#fff;font-size:14px}
+#views button[aria-pressed=true]{background:#fff;color:#0a3f76;border-color:#fff}
+#load{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#side section{padding:18px 16px;border-bottom:1px solid var(--line)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#dims input{font-size:22px;font-weight:700;min-height:54px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px;color:var(--ink)}.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--cubg)}
+@media(min-width:960px){#app{grid-template-columns:minmax(0,1fr) 420px}#stage{height:100vh;height:100dvh}#side{border-left:1px solid var(--line)}#stage h1{font-size:30px;left:28px;top:22px}#tip{left:28px;top:64px;font-size:15px}}
+</style>
+<div id="app">
+<div id="stage"><canvas id="cv" aria-label="3D 空間，可拖曳旋轉"></canvas><h1>空間冷氣模擬器</h1><p id="tip">拖空白處旋轉，拖物件移動，兩指縮放<br>地面顏色：藍＝冷風足，橘＝偏弱</p><div id="load">3D 載入中…</div>
+<div id="views"><button id="v3" aria-pressed="true">立體</button><button id="vt" aria-pressed="false">俯視</button><button id="vc" aria-pressed="true">冷風</button><button id="vl" aria-pressed="true">標示</button></div></div>
+<div id="side">
+<section id="dims"><label style="margin-bottom:16px">打開方案<select id="saved"><option value="">尚無方案</option></select></label><h2>空間尺寸（公尺）</h2>
+<div class="g3"><label>長<input id="L" type="number" inputmode="decimal" step="0.01" min="0.5"></label><label>寬<input id="W" type="number" inputmode="decimal" step="0.01" min="0.5"></label><label>高<input id="H" type="number" inputmode="decimal" step="0.01" min="1.8"></label></div>
+<p class="note" id="sample" style="margin-top:10px">目前是範例，直接改成你的尺寸就好。</p><p class="note" id="plan" style="margin-top:10px" hidden>這份照平面圖建，長寬是整體外框，坪數按實際形狀算。要改外形，請把圖或尺寸傳給製作的人。</p></section>
+
+<style>
+#res{background:var(--soft)}
+#big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+#big div{font-size:14px;color:var(--mute)}#big b{display:block;font-size:26px;line-height:1.2;color:var(--ink);font-weight:900}
+#verdict{margin-top:14px;font-weight:700}#verdict div+div{margin-top:8px}
+#pipes>div{padding:10px 0;border-top:1px solid var(--line)}#pipes b{color:var(--cu);float:right;font-size:20px;line-height:1.3}
+#pipes{margin-top:14px}
+#warn{margin:12px 0 0;padding-left:20px}#warn:empty{display:none}
+</style>
+<section id="res"><h2>估算結果</h2><div id="big"></div><p id="verdict"></p><div id="pipes"></div><ul id="warn"></ul>
+<div class="row"><button id="share" class="main">複製分享連結</button><button id="copy">複製摘要</button></div></section>
+
+<style>
+#list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#list button{font-size:15px}#list button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+#edit{background:var(--soft);border-radius:10px;padding:14px;margin-bottom:14px}
+#add{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#add button{padding:0 4px;font-size:15px}
+</style>
+<section><h2>加東西</h2><div id="add"></div><div class="row"><button id="undo">復原</button><button id="clear">清空擺設</button></div></section>
+<section><h2>已放的東西</h2><div id="list"></div><div id="edit"></div></section>
+
+<section><h2>使用條件</h2>
+<div class="g2"><label>用途<select id="use"><option value="450">住家、辦公</option><option value="500">店面、展示</option><option value="550">人多、桌遊聚會</option></select></label><label>每坪 kcal/h<input id="base" type="number" inputmode="numeric" step="10"></label></div>
+<div class="g2"><label class="chk"><input type="checkbox" id="west">西曬</label><label class="chk"><input type="checkbox" id="top">頂樓</label><label class="chk"><input type="checkbox" id="open">樓梯或門口開放</label><label>銅管備料（米）<input id="spare" type="number" inputmode="decimal" step="0.5" min="0"></label></div>
+<p class="note" style="margin-top:8px">建議 kW＝坪數 × 每坪 kcal/h ÷ 860。西曬加 100、頂樓加 150、開放空間加一成；高度超過 2.7 米，多出的高度算一半。範圍抓上下 15%。</p></section>
+
+<section><h2>方案</h2><label>方案名稱<input id="name" type="text" maxlength="40"></label>
+<div class="row"><button id="save" class="main">儲存</button><button id="saveas">另存一份</button></div>
+<div class="row"><button id="del">刪除這個方案</button></div><p class="note" id="msg" role="status" style="margin-top:8px"></p></section>
+<section><p class="note">冷風分布和 kW 是簡化估算，用來比較擺法，不是氣流分析。機型、配管路線和冷媒追加請以師傅現勘和原廠手冊為準。</p></section>
+</div></div>
+<script src="pako.min.js"></script><script src="three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),n1=v=>String(Math.round(v*10)/10),clamp=(v,a,b)=>Math.max(a,Math.min(Math.max(a,b),v));
+const T={
+ split:{n:'壁掛冷氣',wall:1,ac:1,w:.98,h:.3,d:.25,y:2.6,kw:3.6,c:0xffffff},
+ duct:{n:'吊隱／嵌入',ac:1,w:1,h:.28,d:.7,y:'top',kw:7.2,c:0xffffff},
+ lamp:{n:'軟膜燈箱',w:1.2,h:.12,d:3,y:2.7,c:0xfffbe8},
+ out:{n:'室外機',wall:1,w:.9,h:.75,d:.35,y:.5,c:0xe6e2d8},
+ door:{n:'門',wall:1,w:.9,h:2.1,d:.06,y:0,c:0x8a5a3a},
+ win:{n:'窗戶',wall:1,w:1.6,h:1.2,d:.05,y:.9,c:0x9fd8f5},
+ cab:{n:'櫃子',w:1.2,h:1.8,d:.45,y:0,c:0xd9a66b},
+ table:{n:'桌子',w:1.4,h:.74,d:.8,y:0,c:0xf0d9b5},
+ part:{n:'隔間牆',w:2,h:'H',d:.12,y:0,c:0xdfe6ee},
+ col:{n:'柱子',w:.5,h:'H',d:.5,y:0,c:0xc6d0da},
+ stair:{n:'樓梯口',w:1,h:.05,d:2.6,y:0,c:0x37506b}};
+let id=1;const mk=(t,o)=>{const d=T[t];return Object.assign({id:'i'+(id++),t,w:d.w,h:d.h==='H'?S.H:d.h,d:d.d,y:d.y==='top'?Math.max(0,S.H-.35):Math.min(d.y,Math.max(0,S.H-.35))},d.wall?{wall:'A',p:2}:{x:S.L/2,z:S.W/2,r:0},d.ac?{kw:d.kw,out:''}:{},o)};
+let S={name:'長條空間（範例）',L:16.959,W:4.453,H:4,base:500,west:false,top:false,open:true,spare:1,items:[]};
+const demo=()=>{const a=mk('out',{wall:'D',p:1.2,y:1}),b=mk('out',{wall:'C',p:12.5,y:1});
+ S.items=[mk('split',{wall:'D',p:2.2,y:2.8,kw:8,w:1.2,h:.35,out:a.id}),mk('split',{wall:'C',p:14.5,y:2.8,kw:5,out:b.id}),a,b,
+ mk('door',{wall:'B',p:2.2}),mk('win',{wall:'A',p:4}),mk('win',{wall:'A',p:8}),
+ ...[3.5,6.2,8.9,11.6].map(x=>mk('table',{x,z:1.7})),...[5,6.3,7.6].map(x=>mk('cab',{x,z:4.2})),mk('stair',{x:15.8,z:1,d:1.2,w:2})]};demo();
+let cur=null,sel=S.items[0].id,undo=[],sample=true,dirty=false;
+const opt={cold:true,lab:true};
+const it=i=>S.items.find(x=>x.id===i);
+const label=x=>{const s=S.items.filter(y=>y.t===x.t&&!y.n);return(x.n||T[x.t].n+(s.length>1?' '+(s.indexOf(x)+1):''))+(x.kw?'（'+n1(x.kw)+' kW）':'')};
+// 分區與牆面：長方形是 A～D 四面牆；照圖建的格局用 zones，每區一個多邊形 [x,z,x,z…]
+const inP=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[d,e]=p[j];if((b>z)!==(e>z)&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c};
+let Z=[],WL={};
+const shape=()=>{const{L,W}=S;WL={};
+ if(!S.zones){Z=[{n:'',p:[[0,0],[L,0],[L,W],[0,W]],m2:L*W}];Object.assign(WL,{A:{a:[0,0],u:[1,0],n:[0,1],len:L,z:0},B:{a:[L,0],u:[0,1],n:[-1,0],len:W,z:0},C:{a:[0,W],u:[1,0],n:[0,-1],len:L,z:0},D:{a:[0,0],u:[0,1],n:[1,0],len:W,z:0}})}
+ else Z=S.zones.map((z,k)=>{const p=[];for(let i=0;i<z.pts.length;i+=2)p.push([z.pts[i],z.pts[i+1]]);let A=0;p.forEach((a,i)=>{const b=p[(i+1)%p.length];A+=a[0]*b[1]-b[0]*a[1];
+   const h=Math.abs(a[0]-b[0])>Math.abs(a[1]-b[1]),o=(h?a[0]<b[0]:a[1]<b[1])?a:b,len=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],g=h?[0,1]:[1,0],s=inP(p,m[0]+g[0]*.02,m[1]+g[1]*.02)?1:-1;WL[k+'-'+i]={a:o,u:h?[1,0]:[0,1],n:[g[0]*s,g[1]*s],len,z:k}});return{n:z.n,p,m2:z.m2||Math.abs(A/2)}});
+ for(const x of S.items)if(T[x.t].wall&&!WL[x.wall]){x.wall=Object.keys(WL)[0]}};
+const dirN=w=>w.n[1]>0?'上牆':w.n[1]<0?'下牆':w.n[0]>0?'左牆':'右牆';
+const wname=k=>{const w=WL[k];return S.zones?(Z.length>1?Z[w.z].n+' ':'')+dirN(w)+'（長 '+n1(w.len)+'）':dirN(w)};
+const along=w=>WL[w].len;
+const wp=(k,p,o)=>{const w=WL[k];return[w.a[0]+w.u[0]*p+w.n[0]*o,w.a[1]+w.u[1]*p+w.n[1]*o]};
+const pos=x=>T[x.t].wall?wp(x.wall,x.p,x.t==='out'?-(x.d/2+.3):x.d/2+.01):[x.x,x.z];
+const DV={R:[1,0],L:[-1,0],U:[0,-1],D:[0,1]};
+const blow=u=>T[u.t].wall?WL[u.wall].n:DV[u.dir];
+const zoneOf=u=>{if(T[u.t].wall)return WL[u.wall].z;const i=Z.findIndex(z=>inP(z.p,u.x,u.z));return i<0?0:i};
+const fit=()=>S.items.forEach(x=>{if(T[x.t].wall)x.p=clamp(x.p,x.w/2,along(x.wall)-x.w/2);else{const[a,b]=x.r?[x.d,x.w]:[x.w,x.d];x.x=clamp(x.x,a/2,S.L-a/2);x.z=clamp(x.z,b/2,S.W-b/2)}});
+
+// 配管：直角走管，優先走室內；沿牆就維持機高，要橫越空間就先上到天花
+const nearW=(x,z)=>Object.values(WL).some(w=>{const dx=x-w.a[0],dz=z-w.a[1],t=dx*w.u[0]+dz*w.u[1];return t>-.1&&t<w.len+.1&&Math.abs(dx*w.n[0]+dz*w.n[1])<.12});
+const route=u=>{const o=it(u.out);if(!o)return null;const uy=u.y+u.h/2,oy=o.y+o.h/2,[ox,oz]=pos(o),e=wp(o.wall,o.p,.06),s=T[u.t].wall?wp(u.wall,u.p,.06):[u.x,u.z];
+ const opt2=[[e[0],s[1]],[s[0],e[1]]].map(m=>{let out=0,off=0;for(const[a,b]of[[s,m],[m,e]]){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*2);for(let i=1;i<n;i++){const x=a[0]+(b[0]-a[0])*i/n,z=a[1]+(b[1]-a[1])*i/n;if(!Z.some(q=>inP(q.p,x,z)))out++;if(!nearW(x,z))off++}}return{m,c:out*3+off,off}}).sort((a,b)=>a.c-b.c)[0],m=opt2.m;
+ const t=opt2.off>1&&T[u.t].wall?Math.max(uy,S.H-.15):uy,pts=[[s[0],uy,s[1]],[s[0],t,s[1]],[m[0],t,m[1]],[e[0],t,e[1]],[ox,t,oz],[ox,oy,oz]];
+ const seg=[];for(let i=1;i<pts.length;i++){const d=Math.hypot(...pts[i].map((v,k)=>v-pts[i-1][k]));if(d>.04)seg.push(d)}
+ const sum=seg.reduce((a,b)=>a+b,0);return{pts,seg,sum,take:Math.ceil(sum+S.spare-1e-6)}};
+const calc=()=>{shape();fit();const hf=S.H>2.7?1+.5*(S.H/2.7-1):1,q=.3025*(S.base+(S.west?100:0)+(S.top?150:0))*hf*(S.open?1.1:1)/860,ac=S.items.filter(x=>T[x.t].ac);
+ const zs=Z.map((z,i)=>{const l=ac.filter(u=>zoneOf(u)===i),need=z.m2*q;return{n:z.n,m2:z.m2,ping:z.m2*.3025,need,lo:need*.85,hi:need*1.15,ac:l,have:l.reduce((s,x)=>s+(+x.kw||0),0)}}),sum=k=>zs.reduce((s,z)=>s+z[k],0);
+ return{zs,m2:sum('m2'),ping:sum('ping'),need:sum('need'),lo:sum('lo'),hi:sum('hi'),have:sum('have'),ac,pipes:ac.map(u=>({u,r:route(u)}))}};
+
+// 冷風格點：六成直吹、四成均勻混合
+const cross=(a,b,c,d,e,f,g,h)=>{let t0=0,t1=1;for(const[p,q]of[[-(c-a),a-e],[c-a,g-a],[-(d-b),b-f],[d-b,h-b]]){if(Math.abs(p)<1e-9){if(q<0)return false}else{const r=q/p;if(p<0)t0=Math.max(t0,r);else t1=Math.min(t1,r)}}return t0<t1&&t1>.01&&t0<.99};
+const hitW=(a,b,c,d,w)=>{const e=w.a,f=[e[0]+w.u[0]*w.len,e[1]+w.u[1]*w.len],k=(p,q,r,s,t,u)=>(r-p)*(u-q)-(s-q)*(t-p);return k(a,b,c,d,e[0],e[1])*k(a,b,c,d,f[0],f[1])<-1e-9&&k(e[0],e[1],f[0],f[1],a,b)*k(e[0],e[1],f[0],f[1],c,d)<-1e-9};
+const field=R=>{const den=S.zones?4:5,nx=clamp(Math.round(S.L*den),8,120),nz=clamp(Math.round(S.W*den),8,120),g=new Float32Array(nx*nz),own=new Int8Array(nx*nz).fill(-1),cnt=Z.map(()=>0);
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=Z.findIndex(z=>inP(z.p,(i+.5)/nx*S.L,(j+.5)/nz*S.W));own[j*nx+i]=k;if(k>=0)cnt[k]++}
+ const bl=S.items.filter(x=>(x.t==='part'||x.t==='cab'||x.t==='col')&&x.h>1.4).map(x=>{const[a,b]=x.r?[x.d,x.w]:[x.w,x.d];return[x.x-a/2,x.z-b/2,x.x+a/2,x.z+b/2,x]});
+ for(const u of R.ac){const[ux,uz]=pos(u),th=3+u.kw*.6,f=new Float32Array(nx*nz),zi=zoneOf(u),n=blow(u),ws=S.zones?Object.values(WL).filter(w=>w.z===zi):[];let s=0;
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(own[j*nx+i]!==zi)continue;const x=(i+.5)/nx*S.L,z=(j+.5)/nz*S.W,dx=x-ux,dz=z-uz,d=Math.hypot(dx,dz)+.01;let v=Math.exp(-((d/th)**2));
+   if(n)v*=Math.max(.25,(dx*n[0]+dz*n[1])/d);
+   if(v>.01){for(const b of bl)if(cross(ux,uz,x,z,b[0],b[1],b[2],b[3]))v*=b[4].h>S.H*.85?.12:b[4].h>u.y?.35:.85;
+    for(const w of ws)if(hitW(ux,uz,x,z,w)){v*=.15;break}}
+   f[j*nx+i]=v;s+=v}
+  if(s)for(let k=0;k<g.length;k++)if(own[k]===zi)g[k]+=u.kw*(.6*f[k]*cnt[zi]/s+.4)}
+ const weak=Z.map(()=>0);for(let k=0;k<g.length;k++){const o=own[k];if(o<0)continue;g[k]/=R.zs[o].need||1;if(g[k]<.6)weak[o]++}
+ // 牆邊格子往外補一格，貼圖才不會露邊
+ const h=g.slice();for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)if(own[j*nx+i]<0){let a=0,c=0;for(const[p,q]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=i+p,Y=j+q;if(X>=0&&Y>=0&&X<nx&&Y<nz&&own[Y*nx+X]>=0){a+=g[Y*nx+X];c++}}if(c)h[j*nx+i]=a/c}
+ return{g:h,nx,nz,weak:weak.map((w,i)=>cnt[i]?w/cnt[i]:0)}};
+
+// 3D
+let R=calc(),F=field(R),three=null;
+const stops=[[0,[232,92,60]],[.5,[245,178,92]],[.8,[235,240,214]],[1.1,[120,200,232]],[1.7,[36,128,206]]];
+const col=v=>{for(let i=1;i<stops.length;i++)if(v<=stops[i][0]){const[a,A]=stops[i-1],[b,B]=stops[i],t=(v-a)/(b-a);return A.map((c,k)=>c+(B[k]-c)*t)}return stops[4][1]};
+const init3=()=>{if(!window.THREE)return $('load').textContent='3D 元件載入失敗，請重新整理。下面的估算仍可使用。';
+ const c=$('cv');let r;try{r=new THREE.WebGLRenderer({canvas:c,antialias:true})}catch(e){$('load').textContent='這台裝置無法顯示 3D。下面的估算仍可使用。';return}
+ $('load').remove();r.outputEncoding=THREE.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+ const sc=new THREE.Scene();sc.background=new THREE.Color(0x0f5ca8);const cam=new THREE.PerspectiveCamera(38,1,.1,400);
+ sc.add(new THREE.HemisphereLight(0xffffff,0xb9c8d8,.72));const sun=new THREE.DirectionalLight(0xfff3e0,.5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sc.add(sun,sun.target);
+ three={r,sc,cam,sun,g:null,th:.55,ph:.85,z:1,top:false,hit:[]};
+ const size=()=>{const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw()};
+ const ro=new ResizeObserver(size);ro.observe(c);build();size();bind(c)};
+let raf=0;const draw=()=>{if(three&&!raf)raf=requestAnimationFrame(()=>{raf=0;const{cam,r,sc}=three,a=cam.aspect,f=Math.tan(cam.fov*Math.PI/360);
+ const ph=three.top?.001:three.ph,th=three.top?(a<1&&S.L>S.W||a>1&&S.W>S.L*1.2?Math.PI/2:0):three.th;
+ // 逐角投影，剛好把空間框進畫面
+ const b=new THREE.Vector3(Math.sin(ph)*Math.sin(th),Math.cos(ph),Math.sin(ph)*Math.cos(th)),t=new THREE.Vector3(S.L/2,S.H*.4,S.W/2);
+ cam.position.copy(t).addScaledVector(b,10);cam.lookAt(t);const rx=new THREE.Vector3(1,0,0).applyQuaternion(cam.quaternion),uy=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion);let D=1;
+ for(const x of[-.7,S.L+.7])for(const y of[0,S.H])for(const z of[-.7,S.W+.7]){const p=new THREE.Vector3(x,y,z).sub(t);D=Math.max(D,p.dot(b)+Math.abs(p.dot(rx))/(f*a*.94),p.dot(b)+Math.abs(p.dot(uy))/(f*.74))}
+ cam.position.copy(t).addScaledVector(b,D*three.z);cam.lookAt(t);r.render(sc,cam)})};
+const txt=(s,bg='#fff',fg='#10233a',k=1)=>{const c=document.createElement('canvas'),x=c.getContext('2d'),f='700 44px "Noto Sans TC","PingFang TC",sans-serif';x.font=f;c.width=Math.ceil(x.measureText(s).width)+36;c.height=68;x.font=f;x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.fillStyle=fg;x.textBaseline='middle';x.fillText(s,18,36);
+ const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;t.encoding=THREE.sRGBEncoding;const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,sizeAttenuation:false,depthTest:false,toneMapped:false}));const h=(innerWidth<960?.034:.026)*k;m.scale.set(h*c.width/c.height,h,1);m.renderOrder=9;return m};
+const build=()=>{if(!three)return;const{sc}=three;if(three.g){sc.remove(three.g);three.g.traverse(o=>{o.geometry&&!o.isSprite&&o.geometry.dispose();if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose()}})}
+ const g=three.g=new THREE.Group(),{L,W,H}=S;three.hit=[];
+ const mat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
+ const box=(w,h,d,m,x,y,z,p)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;p.add(b);return b};
+ // 地板
+ const fc=document.createElement('canvas'),fx=fc.getContext('2d');fc.width=F.nx;fc.height=F.nz;const im=fx.createImageData(F.nx,F.nz);
+ for(let k=0;k<F.g.length;k++){const c=opt.cold&&R.ac.length?col(F.g[k]):[226,222,212];im.data.set([c[0],c[1],c[2],255],k*4)}fx.putImageData(im,0,0);
+ const ft=new THREE.CanvasTexture(fc);ft.encoding=THREE.sRGBEncoding;ft.minFilter=THREE.LinearFilter;for(const z of Z){const sh=new THREE.Shape(z.p.map(([x,y])=>new THREE.Vector2(x,-y))),q=new THREE.ShapeGeometry(sh),P=q.attributes.position,uv=q.attributes.uv;for(let i=0;i<P.count;i++)uv.setXY(i,P.getX(i)/L,1+P.getY(i)/W);const fl=new THREE.Mesh(q,mat(0xffffff,{map:ft}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;g.add(fl)}
+ // 1 公尺格線
+ const gp=[];for(let x=1;x<L;x++)for(let z=0;z<W;z+=.5)if(Z.some(q=>inP(q.p,x,z+.25)))gp.push(x,.006,z,x,.006,Math.min(W,z+.5));for(let z=1;z<W;z++)for(let x=0;x<L;x+=.5)if(Z.some(q=>inP(q.p,x+.25,z)))gp.push(x,.006,z,Math.min(L,x+.5),.006,z);
+ const seg=(p,c,o)=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.add(new THREE.LineSegments(q,new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o})))};
+ seg(gp,0x10233a,.16);
+ const e=[];for(const z of Z)z.p.forEach((a,i)=>{const b=z.p[(i+1)%z.p.length];for(const y of[0,H])e.push(a[0],y,a[1],b[0],y,b[1]);e.push(a[0],0,a[1],a[0],H,a[1])});seg(e,0xffffff,S.zones?.5:.75);
+ for(const k in WL){const q=WL[k],w=new THREE.Mesh(new THREE.PlaneGeometry(q.len,H),mat(q.n[0]?0xe6edf4:0xf7f9fb)),[x,z]=wp(k,q.len/2,0);w.rotation.y=Math.atan2(q.n[0],q.n[1]);w.position.set(x,H/2,z);w.receiveShadow=true;g.add(w)}
+ for(const x of S.items){const G=new THREE.Group(),[px,pz]=pos(x),on=x.id===sel,c=T[x.t].c,m=o=>mat(c,Object.assign(on?{emissive:0xff7a1a,emissiveIntensity:.32}:{},o));
+  G.position.set(px,x.y,pz);G.rotation.y=T[x.t].wall?Math.atan2(WL[x.wall].n[0],WL[x.wall].n[1]):x.r?Math.PI/2:0;const{w,h,d}=x;
+  if(x.t==='table'){box(w,.05,d,m(),0,h-.025,0,G);for(const a of[-1,1])for(const b of[-1,1])box(.05,h-.05,.05,mat(0x5b6b7c),a*(w/2-.06),(h-.05)/2,b*(d/2-.06),G)}
+  else if(x.t==='cab'){box(w,h,d,m(),0,h/2,0,G);const k=Math.max(2,Math.round(h/.45));for(let i=1;i<k;i++)box(w+.01,.03,d+.02,mat(0x8f6233),0,h*i/k,0,G)}
+  else if(x.t==='out'){box(w,h,d,m(),0,h/2,0,G);const f=new THREE.Mesh(new THREE.CylinderGeometry(Math.min(w,h)*.38,Math.min(w,h)*.38,.03,28),mat(0x44566a));f.rotation.x=Math.PI/2;f.position.set(-w*.12,h/2,-d/2-.01);G.add(f)}
+  else if(x.t==='split'){box(w,h,d,m(),0,h/2,0,G);box(w*.9,.05,.04,mat(0x34485e),0,.05,d/2,G)}
+  else if(x.t==='duct'){box(w,h,d,m(),0,h/2,0,G);box(w*.8,.02,d*.7,mat(0x34485e),0,-.005,0,G)}
+  else if(x.t==='win'){box(w+.12,h+.12,d*.6,mat(0xffffff),0,h/2,0,G);box(w,h,d,m({roughness:.2}),0,h/2,.01,G);box(.05,h,d+.03,mat(0xffffff),0,h/2,.01,G)}
+  else if(x.t==='door'){box(w+.12,h+.06,d*.6,mat(0xffffff),0,h/2,0,G);box(w,h,d,m(),0,h/2,.01,G);box(.04,.16,.06,mat(0xe9e2d0),w*.38,h*.47,d/2+.03,G)}
+  else if(x.t==='stair'){const k=8,q=w>d;for(let i=0;i<k;i++)box(q?w/k*.86:w,.04,q?d:d/k*.86,m(),q?-w/2+w*(i+.5)/k:0,.02,q?0:-d/2+d*(i+.5)/k,G)}
+  else if(x.t==='lamp'){const b=box(w,h,d,m({transparent:true,opacity:.42,emissive:0xfff3c4,emissiveIntensity:on?.2:.5,depthWrite:false}),0,h/2,0,G);b.castShadow=b.receiveShadow=false}
+  else{box(w,h,d,m(x.t==='part'?{transparent:true,opacity:.72}:{}),0,h/2,0,G)}
+  G.traverse(o=>o.userData.id=x.id);g.add(G);three.hit.push(G);
+  if(opt.lab&&(x.kw||on)){const pr=x.kw&&R.pipes.find(p=>p.u===x).r,q=pr?'・'+pr.take+' 米':'',s=on?txt(label(x)+q,'#b04a1c','#fff'):txt(n1(x.kw)+' kW'+q);s.position.set(px,x.y+h+.35,pz);g.add(s)}}
+ for(const{u,r}of R.pipes)if(r){for(let i=1;i<r.pts.length;i++){const a=new THREE.Vector3(...r.pts[i-1]),b=new THREE.Vector3(...r.pts[i]),d=a.distanceTo(b);if(d<.01)continue;const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,d,10),mat(0xd9682f,{roughness:.4,metalness:.2}));p.position.copy(a).lerp(b,.5);p.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());g.add(p);const j=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),p.material.clone());j.position.copy(b);g.add(j)}}
+ if(opt.lab&&three.top&&Z.length>1)Z.forEach(z=>{const c=z.p.reduce((a,b)=>[Math.max(a[0],b[0]),Math.max(a[1],b[1])],[0,0]),t=txt(z.n,'#ffe3d2','#8a3310');t.position.set(c[0]-1.3,H,c[1]-.5);g.add(t)});
+ if(opt.lab){for(const[s,x,y,z]of[['長 '+S.L+' m',L/2,0,W+.5],['寬 '+S.W+' m',L+.5,0,W/2],...(three.top?[]:[['高 '+S.H+' m',0,H*.55,W]])]){const t=txt(S.zones?'全'+s:s,'#0a3f76','#fff');t.position.set(x,y,z);g.add(t)}}
+ const s=three.sun;s.position.set(L*.3,H+8,W+6);s.target.position.set(L/2,0,W/2);const q=Math.max(L,W)*.75+2;Object.assign(s.shadow.camera,{left:-q,right:q,top:q,bottom:-q,near:.5,far:60+q});s.shadow.camera.updateProjectionMatrix();
+ sc.add(g);draw()};
+const bind=c=>{const P=new Map(),rc=new THREE.Raycaster();let drag=null,pin=0;
+ const ray=e=>{const b=c.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),three.cam)};
+ const at=(y)=>rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),new THREE.Vector3());
+ c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size>1){drag=null;pin=0;return}
+  ray(e);const h=rc.intersectObjects(three.hit,true)[0];if(h){const x=it(h.object.userData.id);sel=x.id;const y=h.point.y,[a,b]=pos(x);drag={x,y,dx:a-h.point.x,dz:b-h.point.z,m:false,s:JSON.stringify(S)};panel();build()}});
+ c.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(P.size>1){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin)three.z=clamp(three.z*pin/d,.25,2.5);pin=d;return draw()}
+  if(drag){if(!drag.m&&Math.hypot(dx,dy)<1)return;ray(e);const q=at(drag.y);if(!q)return;if(!drag.m){drag.m=true;undo.push(drag.s)}const x=drag.x,X=q.x+drag.dx,Z=q.z+drag.dz;
+   if(T[x.t].wall){let best=null,now=1e9;for(const k in WL){const w=WL[k];if(w.len<x.w*.9&&k!==x.wall)continue;const a=X-w.a[0],b=Z-w.a[1],t=a*w.u[0]+b*w.u[1],d=Math.hypot(a-w.u[0]*clamp(t,0,w.len),b-w.u[1]*clamp(t,0,w.len));if(k===x.wall)now=d;if(!best||d<best[1])best=[k,d]}
+    if(best[1]<now-.3)x.wall=best[0];const w=WL[x.wall];x.p=(X-w.a[0])*w.u[0]+(Z-w.a[1])*w.u[1]}else{x.x=X;x.z=Z}
+   upd()}
+  else if(!three.top){three.th-=dx*.008;three.ph=clamp(three.ph-dy*.006,.1,1.5);draw()}});
+ const up=e=>{P.delete(e.pointerId);pin=0;if(drag&&drag.m)panel();drag=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ c.addEventListener('wheel',e=>{e.preventDefault();three.z=clamp(three.z*(1+Math.sign(e.deltaY)*.08),.25,2.5);draw()},{passive:false})};
+
+// 介面
+const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+const warns=()=>{const w=[];for(const{u,r}of R.pipes){if(!r)w.push(label(u)+'：還沒指定室外機，算不出銅管。');else if(r.sum>15)w.push(label(u)+'：管長超過 15 米，請師傅確認原廠限制和要不要追加冷媒。');
+  if(u.y+u.h>S.H)w.push(label(u)+'：高度超過天花板。')}
+ for(const x of S.items)if(x.t!=='out'&&!T[x.t].ac&&x.y+x.h>S.H+.01)w.push(label(x)+'：比天花板高。');
+ for(const x of S.items){if(x.t==='lamp')continue;const a=T[x.t].wall?along(x.wall):x.r?S.W:S.L,b=T[x.t].wall?0:x.r?S.L:S.W;if(x.w>a||(b&&x.d>b))w.push(label(x)+'：比空間還寬，放不下。')}
+ R.zs.forEach((z,i)=>{if(z.ac.length&&F.weak[i]>.15)w.push((z.n?z.n+'：':'')+'約 '+Math.round(F.weak[i]*100)+'% 的地面冷風偏弱（橘紅色區），可移動冷氣或多一台再比較。')});return w};
+const results=()=>{const t=R.pipes.reduce((s,p)=>s+(p.r?p.r.take:0),0);
+ $('big').replaceChildren(...[[n1(R.ping*10)/10+'','坪（'+R.m2.toFixed(2)+' ㎡）'],[n1(R.lo)+'–'+n1(R.hi),'建議 kW'],[n1(R.have),'已配 kW（'+R.ac.length+' 台）'],[t,'銅管合計（米）']].map(([b,s])=>el('div',{},el('b',{textContent:b}),s)));
+ $('big').firstChild.firstChild.textContent=R.ping.toFixed(2);
+ const vd=z=>!z.ac.length?'還沒放冷氣。':z.have<z.lo-.05?'冷房能力偏小，離建議下限差約 '+n1(Math.max(.1,z.lo-z.have))+' kW。':z.have>z.hi+.05?'冷房能力偏大，比建議上限多約 '+n1(Math.max(.1,z.have-z.hi))+' kW。':'冷房能力在建議範圍內。';
+ $('verdict').replaceChildren(...R.zs.map(z=>el('div',{},R.zs.length>1?z.n+'　'+z.ping.toFixed(2)+' 坪，建議 '+n1(z.lo)+'–'+n1(z.hi)+' kW，已配 '+n1(z.have)+'：':'',vd(z))));
+ $('pipes').replaceChildren(...R.pipes.filter(p=>p.r).map(({u,r})=>el('div',{},el('b',{textContent:'抓 '+r.take+' 米'}),label(u),el('div',{className:'note',textContent:r.seg.map(n1).join('＋')+'，共 '+n1(r.sum)+' 米'+(u.hand?'；手寫單抓 '+n1(u.hand)+' 米':'')}))));
+ $('warn').replaceChildren(...warns().map(s=>el('li',{textContent:s})))};
+let ver=0;const keep=()=>{try{localStorage.setItem('room-sim',JSON.stringify({S,cur,sample,ver}))}catch(e){}};
+const upd=()=>{R=calc();F=field(R);results();build();dirty=true;keep()};
+const push=()=>{undo.push(JSON.stringify(S));if(undo.length>60)undo.shift()};
+const num=(x,k,n,step=.1,min=0)=>{const i=el('input',{type:'number',inputMode:'decimal',step,min,id:'e-'+k,value:Math.round((x[k]||0)*1000)/1000});let first=true;i.oninput=()=>{const v=parseFloat(i.value);if(!isFinite(v)||v<min)return;if(first){push();first=false}x[k]=v;upd();if(k==='kw')list()};i.onblur=()=>{i.value=Math.round((x[k]||0)*1000)/1000;first=true};return el('label',{},n,i)};
+const pick=(x,k,n,o)=>{const s=el('select',{id:'e-'+k},...o.map(([v,t])=>el('option',{value:v,textContent:t})));s.value=String(x[k]??'');s.onchange=()=>{push();x[k]=k==='r'?+s.value:s.value;upd();panel()};return el('label',{},n,s)};
+const list=()=>$('list').replaceChildren(...S.items.map(x=>{const b=el('button',{textContent:label(x)});b.setAttribute('aria-pressed',x.id===sel);b.onclick=()=>{sel=x.id;panel();build()};return b}));
+const panel=()=>{list();const x=it(sel),E=$('edit');E.hidden=!x;if(!x)return E.replaceChildren();const t=T[x.t],f=[];
+ if(t.ac)f.push(num(x,'kw','冷房能力 kW',.1,.5),pick(x,'out','接哪台室外機',[['','未指定'],...S.items.filter(y=>y.t==='out').map(y=>[y.id,label(y)])]),num(x,'hand','手寫單抓幾米（0＝沒有）',.5));
+ if(x.t==='duct')f.push(pick(x,'dir','往哪邊吹',[['','四面'],['R','往右'],['L','往左'],['U','往上'],['D','往下（圖面）']]));
+ if(t.wall)f.push(pick(x,'wall','在哪面牆',Object.keys(WL).filter(k=>WL[k].len>=.5||k===x.wall).map(k=>[k,wname(k)])),num(x,'p',WL[x.wall].u[0]?'中心離牆左端':'中心離牆上端'));
+ else f.push(num(x,'x',S.zones?'離圖面左緣':'中心離左牆'),num(x,'z',S.zones?'離圖面上緣':'中心離上牆'),pick(x,'r','方向',[[0,'順著長邊'],[1,'轉 90 度']]));
+ f.push(num(x,'w','寬',.1,.05),num(x,'h','高',.1,.02),num(x,'d','深',.05,.02),num(x,'y','離地高度'));
+ const c=el('button',{textContent:'複製一個'}),d=el('button',{textContent:'移除'});
+ c.onclick=()=>{push();const y=Object.assign({},x,{id:fresh()});if(t.wall)y.p+=x.w+.2;else y.x+=(x.r?x.d:x.w)+.2;S.items.push(y);sel=y.id;upd();panel()};
+ d.onclick=()=>{push();S.items=S.items.filter(y=>y!==x);S.items.forEach(y=>{if(y.out===x.id)y.out=''});sel=null;upd();panel()};
+ E.replaceChildren(el('h2',{textContent:label(x)}),el('p',{className:'note',textContent:'單位是公尺，上下左右以「俯視」畫面為準。'}),el('div',{className:'g2'},...f),el('div',{className:'row'},c,d))};
+const fresh=()=>{while(it('i'+id))id++;return'i'+(id++)};
+const form=()=>{for(const k of['L','W','H','base','spare','name'])$(k).value=S[k];for(const k of['west','top','open'])$(k).checked=S[k];$('use').value=[450,500,550].includes(S.base)?S.base:'';$('sample').hidden=!sample;$('plan').hidden=!S.zones;$('L').disabled=$('W').disabled=!!S.zones};
+const all=()=>{form();upd();panel()};
+for(const k of['L','W','H','base','spare']){let first=true;$(k).oninput=()=>{const v=parseFloat($(k).value),min={L:.5,W:.5,H:1.8,base:100,spare:0}[k];if(!isFinite(v)||v<min||v>(k==='base'?2000:100))return;if(first){push();first=false}
+  if(k==='H')for(const x of S.items){if(T[x.t].h==='H'&&Math.abs(x.h-S.H)<.01)x.h=v;if(x.t==='duct')x.y=Math.max(0,x.y+v-S.H)}
+  S[k]=v;if(k==='base')$('use').value=[450,500,550].includes(v)?v:'';upd()};$(k).onblur=()=>{$(k).value=S[k];first=true;panel()}}
+$('use').onchange=e=>{push();S.base=+e.target.value;$('base').value=S.base;upd()};
+for(const k of['west','top','open'])$(k).onchange=e=>{push();S[k]=e.target.checked;upd()};
+$('name').oninput=e=>{S.name=e.target.value;dirty=true;keep()};
+$('add').replaceChildren(...Object.entries(T).map(([t,d])=>{const b=el('button',{textContent:d.n});b.onclick=()=>{push();const x=mk(t,{id:fresh()});if(d.wall){x.wall=Object.keys(WL).find(k=>WL[k].len>x.w+.4)||Object.keys(WL)[0];x.p=along(x.wall)/2}
+  if(d.wall){const p=S.items.filter(y=>T[y.t].wall&&y.wall===x.wall&&(y.t==='out')===(t==='out'));for(let q=x.w/2+.2;q<along(x.wall)-x.w/2;q+=.25)if(p.every(y=>Math.abs(y.p-q)>(y.w+x.w)/2+.05)){x.p=q;break}}
+  if(d.ac){const o=S.items.find(y=>y.t==='out'&&!S.items.some(z=>z.out===y.id));if(o)x.out=o.id}
+  if(t==='out'){const u=S.items.find(y=>T[y.t].ac&&!y.out);if(u)u.out=x.id}
+  S.items.push(x);sel=x.id;upd();panel()};return b}));
+$('undo').onclick=()=>{const u=undo.pop();if(u){S=JSON.parse(u);if(!it(sel))sel=null;all()}};
+$('clear').onclick=()=>{push();S.items=[];sel=null;sample=false;all()};
+const pr=(b,v)=>$(b).setAttribute('aria-pressed',v);
+$('v3').onclick=()=>{if(three){three.top=false;three.z=1;three.th=.55;three.ph=.85;build()}pr('v3',true);pr('vt',false)};
+$('vt').onclick=()=>{if(three){three.top=true;three.z=1;build()}pr('v3',false);pr('vt',true)};
+$('vc').onclick=()=>{opt.cold=!opt.cold;pr('vc',opt.cold);build()};$('vl').onclick=()=>{opt.lab=!opt.lab;pr('vl',opt.lab);build()};
+const summary=()=>[S.name||'未命名',`尺寸：長 ${S.L} × 寬 ${S.W} × 高 ${S.H} m，${R.ping.toFixed(2)} 坪`,`建議 ${n1(R.lo)}–${n1(R.hi)} kW，已配 ${n1(R.have)} kW`,...R.pipes.map(({u,r})=>`${label(u)}${u.wall?wname(u.wall):'天花'}：`+(r?`${r.seg.map(n1).join('+')}＝${n1(r.sum)}，抓 ${r.take} 米${u.hand?'（手寫單 '+n1(u.hand)+' 米）':''}`:'未指定室外機')),...warns().map(w=>'※ '+w),'（估算值，以師傅現勘為準）'].join('\n');
+const cp=async(b,f,t)=>{const v=f();try{await navigator.clipboard.writeText(v);b.textContent='已複製'}catch(x){let a=$('cpt');if(!a){a=el('textarea',{id:'cpt',readOnly:true,rows:8});a.style.cssText='width:100%;margin-top:10px;font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)';b.parentNode.after(a)}a.value=v;a.select();b.textContent='請長按下方文字複製'}setTimeout(()=>b.textContent=t,2500)};
+$('copy').onclick=e=>cp(e.currentTarget,summary,'複製摘要');
+// 分享：方案壓縮後放在網址 # 後面，不會傳到任何伺服器
+const SITE='https://yutsai862162-png.github.io/ai-game-playground/room/',b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),un64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+$('share').onclick=e=>cp(e.currentTarget,()=>SITE+'#d='+b64(pako.deflateRaw(new TextEncoder().encode(JSON.stringify([{id:'s'+Date.now().toString(36),data:{...S,updated:Date.now()}}])),{level:9})),'複製分享連結');
+const shared=async()=>{const h=location.hash.slice(1);let u;if(h.startsWith('d='))u=un64(h.slice(2));
+ else if(h.startsWith('k=')){const[i,k]=h.slice(2).split('.');if(!/^[a-z0-9]+$/.test(i))return[];const q=await fetch('p/'+i+'.bin');if(!q.ok)throw 0;const d=new Uint8Array(await q.arrayBuffer()),key=await crypto.subtle.importKey('raw',un64(k),'AES-GCM',false,['decrypt']);u=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12)))}
+ else return[];return JSON.parse(new TextDecoder().decode(pako.inflateRaw(u))).filter(d=>d&&good(d.data))};
+
+// 儲存
+let BUILT=[];let db=null,mine=[],docs=BUILT;const merge=()=>{docs=[...BUILT.filter(b=>!mine.some(m=>m.id===b.id)),...mine]};const say=s=>$('msg').textContent=s;
+const good=d=>d&&+d.L>0&&+d.W>0&&+d.H>0&&Array.isArray(d.items);
+const load=(i,d)=>{const c=JSON.parse(JSON.stringify(d));S={name:String(c.name||''),L:+c.L,W:+c.W,H:+c.H,base:+c.base||500,west:!!c.west,top:!!c.top,open:!!c.open,spare:isFinite(+c.spare)?+c.spare:1,items:[]};if(Array.isArray(c.zones)&&c.zones.length)S.zones=c.zones.map(z=>({n:String(z.n||''),m2:+z.m2||0,pts:(z.pts||[]).map(Number)}));
+ for(const x of c.items)if(T[x.t]){const y=mk(x.t,x.n?{n:String(x.n)}:{});for(const k in x)if(k!=='t')y[k]=typeof y[k]==='number'&&k!=='id'?(isFinite(+x[k])?+x[k]:y[k]):x[k];S.items.push(y)}
+ cur=i;ver=+d.updated||0;sample=false;undo=[];sel=(S.items.find(x=>T[x.t].ac)||{}).id||null;all();dirty=false;menu()};
+const menu=()=>{$('saved').replaceChildren(el('option',{value:'',textContent:docs.length?'選一個方案打開':'尚無方案'}),...docs.map(d=>el('option',{value:d.id,textContent:d.data.name||'未命名'})));$('saved').value=docs.some(d=>d.id===cur)?cur:'';$('del').disabled=!mine.some(d=>d.id===cur)};
+const save=async neu=>{const i=neu||!cur?'r'+Date.now().toString(36):cur;if(neu)S.name=(S.name||'未命名')+'（複本）';say('儲存中…');
+ try{const v={...JSON.parse(JSON.stringify(S)),updated:Date.now()};if(db)await db.doc('rooms/'+i).set(v);else{const m=[{id:i,data:v},...mine.filter(d=>d.id!==i)];localStorage.setItem('room-sim-list',JSON.stringify(m));mine=m;merge()}cur=i;sample=false;dirty=false;form();keep();menu();say('已儲存「'+(S.name||'未命名')+'」'+(db?'。':'在這台裝置的瀏覽器。換裝置看不到，清除瀏覽資料會不見。'))}catch(e){say('沒有存成功，請再按一次。')}};
+$('save').onclick=()=>save(false);$('saveas').onclick=()=>save(true);
+$('saved').onchange=e=>{const d=docs.find(x=>x.id===e.target.value);if(d){if(good(d.data)){load(d.id,d.data);say('已打開「'+S.name+'」。')}else say('這個方案的資料不完整，打不開。')}};
+let arm=0;$('del').onclick=async e=>{const b=e.currentTarget;if(!arm){b.textContent='再按一次確認刪除';arm=setTimeout(()=>{arm=0;b.textContent='刪除這個方案'},3000);return}clearTimeout(arm);arm=0;b.textContent='刪除這個方案';try{if(db)await db.doc('rooms/'+cur).delete();else{const m=mine.filter(d=>d.id!==cur);localStorage.setItem('room-sim-list',JSON.stringify(m));mine=m;merge()}cur=null;keep();say('已刪除。畫面上的內容還在，可以重新儲存。')}catch(x){say('沒有刪除成功，請再試一次。')}};
+try{const v=JSON.parse(localStorage.getItem('room-sim'));if(v&&good(v.S)){S=v.S;cur=v.cur;ver=v.ver||0;sample=!!v.sample;sel=(S.items.find(x=>T[x.t].ac)||{}).id||null}}catch(e){}
+all();dirty=false;menu();init3();
+const openShared=async()=>{try{const b=await shared();if(!b.length)return;BUILT=b;merge();let old=null;try{old=localStorage.getItem('room-sim-link');localStorage.setItem('room-sim-link',location.hash)}catch(e){}if(old===location.hash&&!sample)menu();else load(b[0].id,b[0].data)}catch(e){say('這個分享連結打不開，可能沒有複製完整。');$('tip').textContent='分享連結打不開，請確認有複製完整。'}};
+const first=openShared();addEventListener('hashchange',openShared);
+document.fonts&&document.fonts.ready.then(build);
+(async()=>{try{db=window.claude&&await window.claude.use('db')}catch(e){}
+ if(!db){try{mine=(JSON.parse(localStorage.getItem('room-sim-list'))||[]).filter(d=>d&&good(d.data))}catch(e){}merge();return menu()}db.collection('rooms').onSnapshot(s=>{mine=s.docs.map(d=>({id:d.id,data:d.data()})).sort((a,b)=>(b.data.updated||0)-(a.data.updated||0));merge();first.then(()=>{if(sample&&!dirty){const d=docs.find(d=>good(d.data));if(d)return load(d.id,d.data)}menu()})},()=>say('讀不到已存的方案，請重新整理。'))})();
+}</script></body></html>
