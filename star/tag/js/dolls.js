@@ -26,6 +26,7 @@ void main(){if(P.y<uClip)discard;vec3 al=pow(texture2D(TX,tu).rgb,vec3(2.2))*c.r
     o.free = () => { all.forEach(m => { m.geometry.dispose(); m.material.dispose(); m.dispose && m.dispose(); }); TX.dispose(); }; return o;
   };
 
+  G.dollModel = model;
   const BO = [[-9.2, -14.5, 62], [9.2, -14.5, -62], [-11, -21.5, 75], [11, -21.5, -75]], CNT = 1.055;
   const wv = (b, u, v) => { const a = b[2] * Math.PI / 180; return [b[0] + u * Math.cos(a) + v * Math.sin(a), b[1] - u * Math.sin(a) + v * Math.cos(a)]; };
   const homes = () => { const L = [];

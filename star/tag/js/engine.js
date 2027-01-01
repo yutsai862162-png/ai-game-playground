@@ -160,7 +160,7 @@ L+=uAmb*(.75+.35*N.y);
     const A = { pos: Uint16Array, nor: Int8Array, uv: Float32Array, uv2: Uint16Array, lit: Uint8Array, idx: Uint32Array }, at = {};
     for (const k in A) at[k] = new A[k](B, J.parts[k][0], J.parts[k][1]);
     const lm = []; for (let p = 0; p < J.pages; p++) lm.push(Promise.all([tex(pk, `lm${p}a.webp`), J.flicker ? tex(pk, `lm${p}b.webp`) : null]));
-    const names = [...new Set(J.groups.map(g => g.m))]; for (const n of names) if (J.mats[n] && J.mats[n].size) M[n] = Promise.all([tex(pk, `${n}_c.webp`, true, true), tex(pk, `${n}_n.webp`, false, true)]);
+    const names = [...new Set(J.groups.map(g => g.m))]; for (const n of names) if (J.mats[n] && J.mats[n].size) M[n] = pk.has(n + '_c.webp') ? Promise.all([tex(pk, `${n}_c.webp`, true, true), tex(pk, `${n}_n.webp`, false, true)]) : cfg.share && cfg.share(n);
     const LM = await Promise.all(lm), MT = {}; for (const n in M) MT[n] = await M[n];
     const g0 = new T.BufferGeometry(); const ib = new T.BufferAttribute(at.idx, 1);
     const att = { position: new T.BufferAttribute(at.pos, 4, true), normal: new T.BufferAttribute(at.nor, 4, true), uv: new T.BufferAttribute(at.uv, 2), uv2: new T.BufferAttribute(at.uv2, 2, true), lit: new T.BufferAttribute(at.lit, 4, true) };
@@ -177,7 +177,7 @@ L+=uAmb*(.75+.35*N.y);
       for (const k in cells) {
         const ge = new T.BufferGeometry(); for (const a in att) ge.setAttribute(a, att[a]); ge.setIndex(new T.BufferAttribute(new Uint32Array(cells[k]), 1)); box.makeEmpty();
         for (const q of cells[k]) box.expandByPoint(v.set(ps[q * 4] / 65535, ps[q * 4 + 1] / 65535, ps[q * 4 + 2] / 65535)); ge.boundingBox = box.clone(); ge.boundingSphere = box.getBoundingSphere(new T.Sphere());
-        const me = new T.Mesh(ge, mt); me.position.set(...J.lo); me.scale.set(...s); me.name = g.m; me.userData.floor = !!def.FLOOR; me.userData.tiny = g.n < 900 || (cfg.nosh && cfg.nosh.includes(g.m)); me.userData.solid = !m.emit && g.m !== 'glass'; if (g.m === 'glass') me.renderOrder = 5; grp.add(me); grp.meshes.push(me);
+        const me = new T.Mesh(ge, mt); me.position.set(...J.lo); me.scale.set(...s); me.name = g.m; me.userData.floor = !!def.FLOOR; me.userData.tiny = g.n < 900 || (cfg.nosh && cfg.nosh.includes(g.m)); me.userData.r = g.r; me.userData.solid = !m.emit && g.m !== 'glass'; if (g.m === 'glass') me.renderOrder = 5; grp.add(me); grp.meshes.push(me);
       }
     }
     for (const k in SC) { const ge = new T.BufferGeometry(); ge.setAttribute('position', att.position); ge.setIndex(new T.BufferAttribute(new Uint32Array(SC[k]), 1)); box.makeEmpty(); for (const q of SC[k]) box.expandByPoint(v.set(at.pos[q * 4] / 65535, at.pos[q * 4 + 1] / 65535, at.pos[q * 4 + 2] / 65535)); ge.boundingBox = box.clone(); ge.boundingSphere = box.getBoundingSphere(new T.Sphere()); const me = new T.Mesh(ge, depthMat); me.position.set(...J.lo); me.scale.set(...s); sh.push(me); }
@@ -221,7 +221,7 @@ c=gl_FragColor.rgb;c=clamp((c-.03)/.94,0.,1.);c=mix(c,c*c*(3.-2.*c),.42);c+=(h(u
     const f = E.flash; f.k += ((f.on ? 1 : 0) - f.k) * .3; if (f.k < .01) f.k = 0; U.uFC.value.setRGB(1.25, 1.10, .88).multiplyScalar(f.k * f.pow); U.uFP.value.set(.16, -.20, -.02).applyQuaternion(cam.quaternion).add(cam.position); if (!f.dir) f.dir = d.clone(); f.dir.lerp(d, .28).normalize(); U.uFD.value.copy(f.dir);
         if (q.shadow && f.k > 0) { fcam.position.copy(U.uFP.value); fcam.up.set(0, 1, 0); fcam.lookAt(tmp.copy(fcam.position).add(f.dir)); fcam.updateMatrixWorld(); U.uSV.value.multiplyMatrices(fcam.projectionMatrix, fcam.matrixWorldInverse); renderer.setRenderTarget(SM); renderer.clear(); shS.children.length = 0; scene.children.forEach(o => { if (o.shadow) { shS.children.push(o.shadow); o.shadow.parent = shS; } }); (E.casters || []).forEach(o => { shS.children.push(o); }); renderer.render(shS, fcam); }
     const fl = []; scene.traverse(o => { if (o.isMesh && o.visible && (o.userData.floor || o.userData.noref || o.userData.tiny)) fl.push(o); });
-    if (q.refl && fl.length) {
+    if (q.refl && fl.length && !E.noref) {
       const y = E.floorY; mcam.projectionMatrix.copy(cam.projectionMatrix); const e = cam.matrixWorld; const R = new T.Matrix4().makeScale(1, -1, 1); R.elements[13] = 2 * y; mcam.matrixAutoUpdate = false; mcam.matrixWorldAutoUpdate = false; mcam.matrixWorld.multiplyMatrices(R, e); mcam.matrixWorldInverse.copy(mcam.matrixWorld).invert();
       const FX = new T.Matrix4().makeScale(-1, 1, 1); mcam.projectionMatrix.premultiply(FX); mcam.projectionMatrixInverse.copy(mcam.projectionMatrix).invert(); fl.forEach(o => o.visible = false); U.uClip.value = y + .004; renderer.setRenderTarget(refl); renderer.setClearColor(0, 1); renderer.clear(); mcam.position.set(cam.position.x, 2 * y - cam.position.y, cam.position.z); renderer.render(scene, mcam); U.uClip.value = -1e3; fl.forEach(o => o.visible = true); U.uRef.value = refl.texture;
     }
