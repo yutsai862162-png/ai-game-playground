@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<title>星星樂園 抓鬼躲貓貓</title>
+<title>星星樂園 一起玩</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="抓鬼躲貓貓">
+<meta name="apple-mobile-web-app-title" content="星星一起玩">
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -201,14 +201,18 @@ body.room #mpanel{z-index:30}body.room #mbtn{display:none!important}body.hunt #b
 #hh b{min-width:2.4em;text-align:center;font-variant-numeric:tabular-nums}#hh b.sh{color:#f6a08f}#hh span{display:flex;align-items:center;white-space:nowrap}#hh em{font:500 15px var(--ui);margin-left:4px}#hh .gt .rb{opacity:.35;box-shadow:0 0 0 2px #f6a08f}#hh .ex .rb{box-shadow:0 0 0 3px #f6d24a}#hh .go{opacity:.25}#hh u{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);text-decoration:none;font:500 16px var(--ui);background:rgba(4,7,9,.8);padding:3px 12px;border-radius:6px}
 #hmask{position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(ellipse 62% 74% at 50% 50%,transparent 62%,rgba(0,0,0,.55) 84%,rgba(0,0,0,.9) 104%)}
 #hpeek{position:fixed;inset:0;z-index:8;pointer-events:none;background:linear-gradient(97deg,#030405 25%,rgba(3,4,5,.86) 29%,transparent 36%),linear-gradient(-96deg,#030405 24%,rgba(3,4,5,.86) 28%,transparent 35%),linear-gradient(0deg,rgba(0,0,0,.7),transparent 30%)}
+#hst{position:fixed;z-index:11;left:50%;top:calc(54px + max(0px,var(--st)));transform:translateX(-50%);padding:5px 22px;border-radius:8px;font:700 27px/1.35 var(--ui);white-space:nowrap;pointer-events:none;background:rgba(6,40,24,.82);color:#d8f6dc;min-width:3.6em;text-align:center}#hst.rd{background:rgba(120,22,16,.92);color:#fff3ee}#hst[hidden],#hfk[hidden],#hev[hidden]{display:none}
+#hfk{position:fixed;z-index:11;right:calc(20px + var(--sr));bottom:calc(26px + var(--sb));min-height:58px;padding:0 18px;border:1px solid rgba(240,238,226,.6);border-radius:8px;background:rgba(8,12,14,.8);font:700 18px var(--ui)}
+#hev{position:fixed;z-index:13;left:50%;top:38%;transform:translate(-50%,-50%);padding:10px 28px;border-radius:10px;background:rgba(4,7,9,.86);border:1px solid #e8b838;font:700 30px/1.4 var(--ui);color:#f7e6bd;white-space:nowrap;pointer-events:none}#hev.in{animation:hev .35s ease-out}@keyframes hev{from{opacity:0;transform:translate(-50%,-30%)}}
+.two2{width:100%}#mpanel .two2 h2{font-size:22px;margin:0;color:#e4e5da}#mpanel p.gn{font:700 36px/1.25 var(--ui);color:#f7e6bd;margin:0 0 8px}#mpanel p.cr .rb{width:26px;height:26px;margin-right:12px}.two2 .lead .rb{margin-right:9px;vertical-align:-2px}.sc{list-style:none;margin:0;padding:0!important}#mpanel .sc li{display:flex;align-items:center;gap:10px;margin:0;padding:6px 0;border-bottom:1px solid var(--line);font:19px/1.35 var(--ui)}.sc em{font:500 15px var(--ui);margin-left:8px;color:#f6d875}.sc small{margin-left:auto;font:16px var(--ui);color:#a9c8a8}.sc b{min-width:2em;text-align:right;font-size:23px;font-variant-numeric:tabular-nums}.sc span:has(+b){margin-right:auto}
 #hcount{position:fixed;inset:0;z-index:12;background:#020304;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}#hcount p{font:22px var(--ui);margin:0;color:#e4e5da}#hcount b{font:700 88px/1.2 var(--ui);color:#f7e6bd;font-variant-numeric:tabular-nums}
 #mpanel p.rc{font:700 54px/1.15 var(--ui);letter-spacing:.06em;color:#f7e6bd;margin:0 0 8px;font-variant-numeric:tabular-nums;user-select:text;-webkit-user-select:text}.seats{list-style:none;margin:0 0 6px;padding:0!important}#mpanel .seats li{display:flex;align-items:center;gap:10px;margin:0;padding:7px 0;border-bottom:1px solid var(--line);font:20px/1.35 var(--ui)}.seats em{font:500 15px var(--ui);margin-left:8px;color:#f6d875}.seats small{margin-left:auto;font:16px var(--ui);color:var(--dim)}.seats .no{opacity:.45}
 .wide.off{background:transparent!important;color:var(--dim)!important;border-color:var(--line)!important}
 .pad{width:100%;display:flex;flex-wrap:wrap}.pad output{display:flex;width:100%;margin-bottom:8px}.pad output b{flex:none;width:15%;margin-right:2%;height:54px;border-bottom:3px solid var(--line);font:700 36px/54px var(--ui);text-align:center;color:#f7e6bd;box-sizing:border-box}.pad output b:last-child,.pad button:nth-of-type(5n){margin-right:0}.pad output.er b{border-color:#f6a08f}.pad button{flex:none;box-sizing:border-box;width:18.4%;margin:0 2% 8px 0;min-height:54px;border:1px solid var(--line);border-radius:6px;font:700 24px/1 var(--ui);padding:0;text-align:center}.pad .del{width:100%;font-size:18px;min-height:46px;margin-right:0}
 #mpanel .hr{padding-left:1.3em}#mpanel .hr li{font:19px/1.5 var(--ui);margin-bottom:8px}.hr b{color:#f7e6bd}
-@media (max-width:540px) and (orientation:portrait){#hh{top:calc(64px + var(--st))}}
-@media (max-height:540px) and (orientation:landscape){.seats{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}#mpanel .seats li{font-size:18px;padding:6px 0}#mpanel p.rc{font-size:50px}.pad output b{height:46px;font:700 32px/46px var(--ui)}.pad button,.pad button:nth-of-type(5n){width:15%;margin:0 2% 7px 0;min-height:48px}.pad button:nth-of-type(6n){margin-right:0}.pad .del{width:32%;min-height:48px;margin:0}#mpanel .hr li{font-size:18px;line-height:1.4;margin-bottom:5px}}
-@media (max-height:270px) and (orientation:landscape){.pad button,.pad button:nth-of-type(5n),.pad .del{min-height:43px}.pad output b{height:38px;line-height:38px}#mpanel p.rc{font-size:42px}#mpanel .seats li{padding:3px 0}#mpanel .hr li{font-size:16px;margin-bottom:3px}}
+#toast.low{top:calc(108px + max(0px,var(--st)))}@media (max-width:540px) and (orientation:portrait){#hh{top:calc(64px + var(--st))}#hst{top:calc(112px + var(--st))}#toast.low{top:calc(172px + var(--st))}#hev{font-size:24px;padding:10px 18px}#hfk{bottom:calc(96px + var(--sb))}}
+@media (max-height:540px) and (orientation:landscape){.seats{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}#mpanel .seats li{font-size:18px;padding:6px 0}#mpanel p.rc{font-size:50px}.pad output b{height:46px;font:700 32px/46px var(--ui)}.pad button,.pad button:nth-of-type(5n){width:15%;margin:0 2% 7px 0;min-height:48px}.pad button:nth-of-type(6n){margin-right:0}.pad .del{width:32%;min-height:48px;margin:0}.two2{display:table;table-layout:fixed}.two2>div,.two2>.sc{display:table-cell;vertical-align:middle}.two2>div{width:53%;padding-right:20px}#hev{top:54%}#mpanel p.gn{font-size:31px}#mpanel .sc li{padding:4px 0;font-size:17px}#mpanel .hr li{font-size:18px;line-height:1.4;margin-bottom:5px}}
+@media (max-height:270px) and (orientation:landscape){.pad button,.pad button:nth-of-type(5n),.pad .del{min-height:43px}.pad output b{height:38px;line-height:38px}#mpanel p.rc{font-size:42px}#mpanel .seats li{padding:3px 0}#mpanel p.gn{font-size:27px;margin-bottom:3px}#mpanel .sc li{padding:2px 0}#hst{font-size:22px;top:50px}#mpanel .hr li{font-size:16px;margin-bottom:3px}}
 .top{left:max(12px,var(--sl));right:max(12px,var(--sr))}#lamp{right:calc(20px + var(--sr))}
 @media (max-height:540px) and (orientation:landscape){#watch{left:var(--sl);right:var(--sr);bottom:calc(var(--sb)*.5);box-shadow:0 0 0 120px #070908}#mclock{right:108px}body.dial #say{left:calc(16px + var(--sl))}}
 .fsb{position:absolute!important;z-index:3;top:max(12px,var(--st));right:max(14px,var(--sr));min-height:44px;padding:0 16px;border:1px solid rgba(240,238,226,.5);border-radius:5px;background:rgba(8,12,14,.6);font:500 16px/1 var(--ui);cursor:pointer}
@@ -235,7 +239,7 @@ body.room #mpanel{z-index:30}body.room #mbtn{display:none!important}body.hunt #b
 </div>
 <div class="screen" id="title" hidden><div class="tin">
   <h1>星星樂園</h1>
-  <p>和朋友一起玩：抓鬼躲貓貓<br>一個人一支手機，二到四個人。</p>
+  <p>和朋友一起玩：抓鬼、木頭人、派對<br>一個人一支手機，二到四個人。</p>
   <button class="go" id="mk" type="button">開房間</button><button class="go2" id="jn" type="button">我有房間號碼</button>
   <div class="lks"><button type="button" id="hr">怎麼玩</button><a href="../park/">一個人玩的星星樂園</a></div>
   <div hidden><button id="cont"></button><button id="night"></button><button id="redo"></button><button id="room"></button><p id="tnote"></p><button id="fbtn"></button><button id="how"></button><button id="rbtn"></button><button id="nope"></button></div>
@@ -263,7 +267,7 @@ body.room #mpanel{z-index:30}body.room #mbtn{display:none!important}body.hunt #b
   <p class="keys" id="keys"></p></div></div>
 <div class="sheet" id="mconf" hidden><h2>重新開始？</h2><p>會回到下雨的那一晚，從頭玩起。看過的結局和回憶都會留著。</p><button class="wide main" id="mcy">重新開始</button><button class="wide" id="mcn">不要，回去</button></div></div>
 <div id="cut" hidden role="dialog" aria-label="月亮先生出場短片"><video id="cutv" muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-hidden="true" tabindex="-1"></video><button id="cuttap" hidden>點一下，繼續看</button><button id="cutskip">跳過</button></div>
-<div id="hmask" aria-hidden="true" hidden></div><div id="hpeek" aria-hidden="true" hidden></div><div id="hh" hidden></div><div id="hcount" role="status" hidden><p>閉上眼睛，數到一百</p><b></b></div>
+<div id="hmask" aria-hidden="true" hidden></div><div id="hst" role="status" hidden></div><button id="hfk" type="button" hidden>假裝回頭</button><div id="hev" role="status" aria-live="polite" hidden></div><div id="hpeek" aria-hidden="true" hidden></div><div id="hh" hidden></div><div id="hcount" role="status" hidden><p>閉上眼睛，數到一百</p><b></b></div>
 <div id="dark" hidden></div>
 <div id="fview" role="alert" hidden><img id="fwin" alt="月亮先生站在窗戶外面，看著裡面"><p></p></div>
 <div id="mstar" role="status" aria-live="polite" hidden></div>
