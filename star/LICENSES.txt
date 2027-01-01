@@ -224,8 +224,11 @@ Haunted house and bumper car area props (modified: fewer polygons, smaller textu
   chinese_armchair, Rockingchair_01, ornate_mirror_01, chinese_chandelier, Television_01, WetFloorSign_01, old_tyre, hanging_industrial_lamp, GothicCommode_01
 Buildings, bumper cars, ghosts, doors and painted signs: made for this game
 3D mini games: modelled for this game in Blender. Surface textures: Poly Haven (polyhaven.com), CC0 1.0
-  lacquered_cherry_wood, wood_table_worn, metal_plate_02, velour_velvet, green_metal_rust, rusty_painted_metal, wood_peeling_paint_weathered, peeling_painted_wall, plywood
+  lacquered_cherry_wood, wood_table_worn, metal_plate_02, velour_velvet, green_metal_rust, rusty_painted_metal, wood_peeling_paint_weathered, peeling_painted_wall, plywood, blue_metal_plate
 3D mini game props (modified: fewer polygons, textures baked): Poly Haven (polyhaven.com), CC0 1.0
-  horse_statue_01
+  horse_statue_01, baseball_01, rubber_duck_toy, wooden_hammer_01
+Ferris wheel plaza and mirror maze props (modified: fewer polygons, smaller textures): Poly Haven (polyhaven.com), CC0 1.0
+  painted_wooden_bench, metal_trash_can, Barrel_01, utility_box_01, wooden_crate_02, old_tyre
+Ferris wheel, mirror maze, booths, claw machines and signs: made for this game
 Numerals on the clock: Noto Sans TC, SIL Open Font License 1.1 (made into shapes, font file not included)
 Lettering on the signs: LXGW WenKai TC, SIL Open Font License 1.1 (used to draw pictures, font file not included)
