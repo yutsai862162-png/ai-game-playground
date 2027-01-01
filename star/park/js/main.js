@@ -110,6 +110,7 @@
   const fromTop = () => { for (const k of ['run', 'dawn', 'next']) st.set(k, null); G.intro.start(lv); };
   $('night').onclick = () => { st.set('run', null); st.set('next', null); (st.get('ends', {}) || {}).all || (st.get('ends', {}) || {}).few || !st.get('intro', 0) ? G.intro.start(lv) : G.watch.start(lv); };
   $('redo').onclick = () => G.panel('<h2>重新開始？</h2><p>會回到下雨的那一晚，從頭玩起。看過的結局和回憶都會留著。</p>', [['重新開始', () => { G.panel(0); fromTop(); }], ['不要，回去', () => G.panel(0)]]);
+  if (/\/star\/park\//.test(location.pathname)) { $('pals').hidden = false; $('pals').onclick = () => location.assign('../tag/'); }
   const NEXT = '../night/';
   $('nope').onclick = () => { G.panel('<h2>不是叫妳不要按嗎？</h2><p>再過去會超級恐怖，還會突然嚇人。<b>小朋友不要進去。</b></p><p class="st" id="adt">這裡的進度會留著。</p>', [['好，我回去', () => G.panel(0)]]); const a = document.createElement('a'); a.className = 'wide'; a.id = 'adgo'; a.href = NEXT; a.textContent = '我是大人，我要進去'; document.querySelector('#mpanel .pbtns').append(a); };
   $('wipe').onclick = () => G.panel('<h2>清掉所有紀錄？</h2><p>看過的結局、回憶、值班日誌都會不見，回到第一次玩的樣子。清掉就找不回來了。</p>', [['不要，留著', () => G.panel(0)], ['全部清掉', () => { G.panel(0); try { for (const k of Object.keys(localStorage)) if (/^xx\./.test(k) && k !== 'xx.set') localStorage.removeItem(k); } catch { } lv = 'mid'; for (const k in lookd) delete lookd[k]; shut(); G.scare.ui(); titleUI(); }]]);
