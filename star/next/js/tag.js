@@ -1,6 +1,6 @@
 window.G = window.G || {};
 (() => {
-  const R = G.tag = { COUNT: 8e3, PLAY: 240e3, SAFE: 6e3, SOLO: 30e3, LIVES: 3, CARD: 7e3, CALM: 3500, P: { COUNT: 8e3, PLAY: 165e3 }, HOLD: 9e3, SELF: 7e3, DARK: 9e3, DARKCD: 32e3, LOCK: 8e3, LOCKCD: 26e3, BRK: 3, BRKCD: 14e3, RIDE: 45e3, CARS: 4, W: { PLAY: 90e3, AUTO: 6500, MIN: 1700, RED: 3800, MINR: 1500, LATE: 2500 }, K: { start: 1, note: 2, catch: 3, free: 4, hide: 5, out: 6, exit: 7, look: 8, over: 9, clone: 10, turn: 11, back: 12, touch: 13, task: 14, brk: 15, pull: 16, dark: 17, lock: 18, self: 19, car: 20, off: 21, bye: 200 } }, K = R.K;
+  const R = G.tag = { COUNT: 8e3, PLAY: 240e3, SAFE: 6e3, SOLO: 30e3, LIVES: 3, CARD: 7e3, CALM: 3500, P: { COUNT: 8e3, PLAY: 165e3 }, HOLD: 9e3, SELF: 7e3, SELF2: 15e3, DARK: 9e3, DARKCD: 32e3, LOCK: 8e3, LOCKCD: 26e3, BRK: 3, BRKCD: 14e3, RIDE: 45e3, CARS: 4, W: { PLAY: 90e3, AUTO: 6500, MIN: 1700, RED: 3800, MINR: 1500, LATE: 2500 }, K: { start: 1, note: 2, catch: 3, free: 4, hide: 5, out: 6, exit: 7, look: 8, over: 9, clone: 10, turn: 11, back: 12, touch: 13, task: 14, brk: 15, pull: 16, dark: 17, lock: 18, self: 19, car: 20, off: 21, bye: 200 } }, K = R.K;
   R.NT = 9; const HOUSE = [0, 1, 2], CAR = 7;
   R.LOOP = [[0, -12.5], [-4.5, -15], [-6.25, -18.5], [-8, -23.5], [-12.5, -27], [-9, -36.5], [0, -41], [9, -36.5], [9.25, -29.75], [10.75, -27], [12.75, -24.5], [14, -19.5], [13, -19], [9.5, -18.25], [6.25, -18.5], [4.5, -15.5]];
   const LEN = R.LOOP.map((p, i) => { const q = R.LOOP[(i + 1) % R.LOOP.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]); }), SUM = LEN.reduce((a, b) => a + b);
@@ -8,6 +8,7 @@ window.G = window.G || {};
   const rng = s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   R.pick = (seed, kids, per) => { const f = rng(seed * 7919 + 17), L = [...Array(R.NT).keys()]; for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(f() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } const n = Math.min(R.NT, kids.length * per), h = HOUSE[Math.floor(f() * 3)], o = [CAR, h, ...L.filter(a => a !== CAR && a !== h)].slice(0, n), k = Math.floor(f() * kids.length); return o.map((a, i) => ({ a, o: kids[(i + k) % kids.length] })); };
   R.HOME = [[25.2, -12.4, -2.4], [25.2, -22.6, -.8], [35.6, -12.6, 2.4], [35.4, -22.4, .8]]; R.home = () => R.HOME.map(([x, z, y]) => ({ x, z, y, by: -1, t: 0, off: -1e9 }));
+  R.selfT = (s, i) => s.n[i] < R.LIVES ? R.SELF : R.SELF2;
   R.fresh = () => ({ ph: 'room', round: 0, last: -1, tm: 0 });
   const kids = s => s.kids.filter(i => !s.gone[i]), free = s => kids(s).filter(i => !s.got[i] && !s.exit[i]); R.free = free; R.kidsLeft = kids;
   const add = (s, i, n) => { if (s.pts) s.pts[i] = (s.pts[i] || 0) + n; };
@@ -45,7 +46,7 @@ window.G = window.G || {};
     else if (e.k === K.pull) { if (act && !s.coop && e.a < 2) { const o = 1 - e.a; s.lev[e.a] = e.t; s.lvb[e.a] = i; if (e.t - s.lev[o] < R.HOLD && (s.lvb[o] !== i || free(s).length < 2)) { s.coop = e.t; for (const q of new Set(s.lvb)) add(s, q, 1); } } }
     else if (e.k === K.dark) { if (i === s.moon && on && e.t >= s.dk.t + R.DARKCD) s.dk = { t: e.t, e: e.t + R.DARK }; }
     else if (e.k === K.lock) { if (i === s.moon && on && e.t >= s.lk.t + R.LOCKCD) s.lk = { t: e.t, e: e.t + R.LOCK }; }
-    else if (e.k === K.self) { if (kid && s.got[i] && e.t >= s.got[i] + R.SELF && s.n[i] < R.LIVES) { s.got[i] = 0; s.safe[i] = e.t + R.SAFE; } }
+    else if (e.k === K.self) { if (kid && s.got[i] && e.t >= s.got[i] + R.selfT(s, i)) { s.got[i] = 0; s.safe[i] = e.t + R.SAFE; } }
     else if (e.k === K.car) { const c = s.cars[e.a]; if (c && c.by < 0 && e.t >= c.off + 3000 && s.ride[i] === undefined && (i === s.moon ? on : act && s.hid[i] === undefined)) { c.by = i; c.t = e.t; s.ride[i] = e.a; } }
     else if (e.k === K.off) { if (s.ride[i] !== undefined) park(s, i, e.t, [22 + e.b / 12, -9 - e.c / 14, e.d / 1000]); }
     else if (e.k === K.catch || e.k === K.look) { if (i !== s.moon || !on) return s; if (e.k === K.look) s.look = { a: e.a, t: e.t, hit: -1 }; else if (calm(s, e.t)) return s; for (const v of free(s)) { const hit = e.k === K.look ? s.hid[v] === e.a : v === e.a && s.hid[v] === undefined && (s.ride[v] === undefined || s.ride[i] !== undefined); if (!hit || e.t < (s.safe[v] || 0)) continue; got(v); if (e.k === K.look) s.look.hit = v; } check(s, e.t); }
