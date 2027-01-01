@@ -13,5 +13,6 @@ window.G = window.G || {};
       if (G.hunt && M.how && G.hunt.glow && !b.lp && (b.lp = G.hunt.glow(.9, [.26, .22, .14]))) { b.lp.position.set(-.16, .98, .42); b.add(b.lp); } if (b.lp) b.lp.visible = !!(p.f & 1) && w.sp === undefined; }
     for (const [i, b] of M.body) if (!n.peers.has(i)) { b.parent && b.parent.remove(b); M.body.delete(i); }
   }
+  M.make = async i => { await who(); const b = K.more(); b.color(i); b.light(LIT.park); b.ph = 1; b.pose(1); return b; };
   M.start = (url, code, h) => { M.on = true; G.state.E && who(); code ? N().join(url, code, h) : N().open(url, h); }; M.stop = () => { M.on = false; N().leave(); M.body.forEach(b => b.parent && b.parent.remove(b)); M.body.clear(); };
 })();
