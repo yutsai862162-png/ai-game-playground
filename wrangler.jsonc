@@ -1,0 +1,11 @@
+{
+  // 星星樂園「一起玩」的轉送站，放在 Cloudflare。遊戲網頁還是在 GitHub Pages，跟這個檔案無關
+  "name": "ai-game-playground",
+  "main": "cloud/room.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "observability": { "enabled": false }
+}
