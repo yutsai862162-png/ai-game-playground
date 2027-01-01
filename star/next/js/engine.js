@@ -225,7 +225,7 @@ c=gl_FragColor.rgb;c=clamp((c-.03)/.94,0.,1.);c=mix(c,c*c*(3.-2.*c),.42);c+=(h(u
       const y = E.floorY; mcam.projectionMatrix.copy(cam.projectionMatrix); const e = cam.matrixWorld; const R = new T.Matrix4().makeScale(1, -1, 1); R.elements[13] = 2 * y; mcam.matrixAutoUpdate = false; mcam.matrixWorldAutoUpdate = false; mcam.matrixWorld.multiplyMatrices(R, e); mcam.matrixWorldInverse.copy(mcam.matrixWorld).invert();
       const FX = new T.Matrix4().makeScale(-1, 1, 1); mcam.projectionMatrix.premultiply(FX); mcam.projectionMatrixInverse.copy(mcam.projectionMatrix).invert(); fl.forEach(o => o.visible = false); U.uClip.value = y + .004; renderer.setRenderTarget(refl); renderer.setClearColor(0, 1); renderer.clear(); mcam.position.set(cam.position.x, 2 * y - cam.position.y, cam.position.z); renderer.render(scene, mcam); U.uClip.value = -1e3; fl.forEach(o => o.visible = true); U.uRef.value = refl.texture;
     }
-    renderer.setRenderTarget(main); renderer.setClearColor(0, 1); renderer.clear(); renderer.render(scene, cam);
+    renderer.setRenderTarget(main); renderer.setClearColor(0, 1); renderer.clear(); renderer.render(scene, cam); if (E.over) { renderer.clearDepth(); renderer.render(E.over.s, E.over.c); }
     let src = main; chain.forEach((c, i) => { down.uniforms.t.value = src.texture; down.uniforms.px.value.set(.5 / src.width, .5 / src.height); down.uniforms.th.value = i ? 0 : .28; blit(down, c); src = c; });
     for (let i = chain.length - 1; i > 0; i--) { up.uniforms.t.value = chain[i].texture; up.uniforms.px.value.set(1 / chain[i].width, 1 / chain[i].height); up.uniforms.k.value = .9; blit(up, chain[i - 1]); }
     fin.uniforms.t.value = main.texture; fin.uniforms.b.value = chain[0].texture; blit(fin, null);
