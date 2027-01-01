@@ -218,3 +218,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 Surface textures: Poly Haven (polyhaven.com), CC0 1.0
 Parts of the character models: MakeHuman base mesh and targets, CC0 1.0
+
+Haunted house and bumper car area props (modified: fewer polygons, smaller textures): Poly Haven (polyhaven.com), CC0 1.0
+  vintage_grandfather_clock_01, power_box_01, utility_box_01, utility_box_02, painted_wooden_shelves, wooden_crate_02, chinese_screen_panels,
+  chinese_armchair, Rockingchair_01, ornate_mirror_01, chinese_chandelier, Television_01, WetFloorSign_01, old_tyre, hanging_industrial_lamp, GothicCommode_01
+Buildings, bumper cars, ghosts, doors and painted signs: made for this game
+Lettering on the signs: LXGW WenKai TC, SIL Open Font License 1.1 (used to draw pictures, font file not included)
