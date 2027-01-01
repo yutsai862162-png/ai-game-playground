@@ -11,7 +11,7 @@ window.G = window.G || {};
   const mk = () => { const b = document.createElement('i'); b.className = 'dotm'; $('dots').append(b); return b; };
   C.list = []; const reach = s => Math.hypot(s.p[0] - G.state.pl.x, s.p[2] - G.state.pl.z);
   function dotsUp() {
-    const L = C.list = []; if (!G.held() && !(coach && coach.n < 3)) for (const s of G.spotList()) { const d = reach(s); if (d > s.r + 2.4) continue; const q = C.at(s.p); if (!q.front || q.x < 8 || q.x > innerWidth - 8 || q.y < 40 || q.y > innerHeight - 20) continue; if (G.spotSeen(s) && d > s.r) continue; L.push({ s, x: q.x, y: q.y, d }); }
+    const L = C.list = []; if (!G.held() && !(coach && coach.n < 3)) for (const s of G.spotList()) { if (s.nd) continue; const d = reach(s); if (d > s.r + 2.4) continue; const q = C.at(s.p); if (!q.front || q.x < 8 || q.x > innerWidth - 8 || q.y < 40 || q.y > innerHeight - 20) continue; if (G.spotSeen(s) && d > s.r) continue; L.push({ s, x: q.x, y: q.y, d }); }
     L.sort((a, b) => a.d - b.d); L.length = Math.min(L.length, 6); while (dots.length < L.length) dots.push(mk());
     dots.forEach((e, i) => { const o = L[i];  if (!o || i > 2 || o.d > o.s.r + (coach ? 2.4 : .9)) { if (!e.hidden) e.hidden = true; return; } e.hidden = false; e.style.transform = `translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px)`; e.className = 'dotm' + (o.d <= o.s.r ? ' in' : '') + (G.near() === o.s || G.near() && G.near().act === o.s.act && G.near().p[0] === o.s.p[0] ? ' cur' : ''); });
   }
