@@ -21,7 +21,7 @@ export class Room extends DurableObject {
   js(w, o) { try { w.send(JSON.stringify(o)); } catch { } }
   tell(id, o) { for (const w of this.live()) if (this.info(w).id !== id) this.js(w, o); }
   async log() { if (!this.ev) { const e = await this.ctx.storage.get('e'); this.ev = e || { b: Date.now(), l: [] }; } return this.ev; }
-  async event(id, m) { const e = await this.log(), o = new Uint8Array(12), t = Date.now() - e.b; if (m[0] === 1) e.l = []; else if (e.l.length >= 600) return; o[0] = id; o.set(m, 1); new DataView(o.buffer).setUint32(7, t); o[11] = 255; e.l.push([...o.subarray(0, 11)]); for (const w of this.live()) try { w.send(o); } catch { } await this.ctx.storage.put('e', e); }
+  async event(id, m) { const e = await this.log(), o = new Uint8Array(12), t = Date.now() - e.b; if (m[0] === 1) e.l = []; else if (e.l.length >= 1500) return; o[0] = id; o.set(m, 1); new DataView(o.buffer).setUint32(7, t); o[11] = 255; e.l.push([...o.subarray(0, 11)]); for (const w of this.live()) try { w.send(o); } catch { } await this.ctx.storage.put('e', e); }
   async seats() { const s = await this.ctx.storage.get('s'); return s || null; }
   async fetch(q) {
     const u = new URL(q.url), code = u.searchParams.get('code'), tok = u.searchParams.get('tok'); let s = await this.seats(); const now = Date.now(); if (s) for (let i = 0; i < MAX; i++) if (s[i] && s[i].gone && now - s[i].gone > this.keep()) s[i] = null; if (s && s.every(x => !x)) s = null;
