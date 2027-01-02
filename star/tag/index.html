@@ -216,7 +216,7 @@ body.room #mpanel{z-index:30}body.room #mbtn{display:none!important}body.hunt #b
 #toast.low{top:calc(108px + max(0px,var(--st)))}@media (max-width:540px) and (orientation:portrait){#hh{top:calc(64px + var(--st))}#hst{top:calc(112px + var(--st))}#toast.low{top:calc(172px + var(--st))}#hev{font-size:24px;padding:10px 18px}#hfk{bottom:calc(96px + var(--sb))}}
 @media (max-height:540px) and (orientation:landscape){#mpanel p.rc{margin-bottom:4px!important}#mpanel .cast{margin:2px 0 6px}#mpanel .cast img{aspect-ratio:auto;height:clamp(50px,26vh,112px)}#mpanel .cast b{font-size:18px}#title #wh{position:absolute;right:max(20px,var(--sr));top:50%;transform:translateY(-50%);width:min(44%,430px)}#title .tin{margin-left:max(22px,var(--sl))!important;width:min(46%,400px)!important}#title .cast{margin:0}#title .cast img{aspect-ratio:auto;height:clamp(84px,40vh,170px)}#title #wh .cq{font-size:19px}.seats{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}#mpanel .seats li{font-size:18px;padding:6px 0}#mpanel p.rc{font-size:50px}.pad output b{height:46px;font:700 32px/46px var(--ui)}.pad button,.pad button:nth-of-type(5n){width:15%;margin:0 2% 7px 0;min-height:48px}.pad button:nth-of-type(6n){margin-right:0}.pad .del{width:32%;min-height:48px;margin:0}.two2{display:table;table-layout:fixed}.two2>div,.two2>.sc{display:table-cell;vertical-align:middle}.two2>div{width:53%;padding-right:20px}#hev{top:54%}body:has(#hev:not([hidden])) #say{opacity:0}#mpanel p.gn{font-size:31px}#mpanel .sc li{padding:4px 0;font-size:17px}#mpanel .hr li{font-size:18px;line-height:1.4;margin-bottom:5px}}
 @media (max-height:270px) and (orientation:landscape){.pad button,.pad button:nth-of-type(5n),.pad .del{min-height:43px}.pad output b{height:38px;line-height:38px}#mpanel p.rc{font-size:42px}#mpanel .seats li{padding:3px 0}#mpanel p.gn{font-size:27px;margin-bottom:3px}#mpanel .sc li{padding:2px 0}#hst{font-size:22px;top:50px}#mpanel .hr li{font-size:16px;margin-bottom:3px}}
-@media (orientation:portrait) and (max-height:760px){.only #title .tin{padding-top:22vh}}@media (max-height:310px) and (orientation:landscape){#mpanel h2:has(+.rc){float:left;margin:6px 14px 0 0}#mpanel p.rc{font-size:32px!important}#mpanel .cast{clear:both}#mpanel .cast img{height:clamp(54px,31vh,96px)}#mpanel .cast{margin:2px 0 4px}#mpanel .nt2{font-size:15px;line-height:1.3;min-height:0}#title #wh .cq{font-size:17px;margin-bottom:3px}#title .cast img{height:clamp(74px,38vh,110px)}}
+@media (orientation:portrait) and (max-height:760px){.only #title .tin{padding-top:20vh}}@media (max-height:310px) and (orientation:landscape){#mpanel h2:has(+.rc){float:left;margin:6px 14px 0 0}#mpanel p.rc{font-size:32px!important}#mpanel .cast{clear:both}#mpanel .cast img{height:clamp(54px,31vh,96px)}#mpanel .cast{margin:2px 0 4px}#mpanel .nt2{font-size:15px;line-height:1.3;min-height:0}#title #wh .cq{font-size:17px;margin-bottom:3px}#title .cast img{height:clamp(74px,38vh,110px)}}
 #wskip{position:fixed;right:max(16px,var(--sr));top:calc(14px + var(--st));z-index:41;min-width:76px;min-height:46px;padding:0 18px;border:0;border-radius:23px;background:rgba(6,10,14,.5);color:#f4f1e2;font:600 17px/46px var(--ui)}#wskip[hidden]{display:none}body.warp #cutskip{top:calc(14px + var(--st))}body.warp #mpanel,body.warp #hh,body.warp #goal,body.warp #toast,body.warp #stick,body.warp #hev{visibility:hidden!important}
 .top{left:max(12px,var(--sl));right:max(12px,var(--sr))}#lamp{right:calc(20px + var(--sr))}
 @media (max-height:540px) and (orientation:landscape){#watch{left:var(--sl);right:var(--sr);bottom:calc(var(--sb)*.5);box-shadow:0 0 0 120px #070908}#mclock{right:108px}body.dial #say{left:calc(16px + var(--sl))}}
@@ -283,39 +283,39 @@ body.room #mpanel{z-index:30}body.room #mbtn{display:none!important}body.hunt #b
 <div class="screen" id="fatal" hidden><h2>場景開不起來</h2><p id="ferr"></p></div>
 <button id="mbtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="#f7f5ea" stroke-width="2.3" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>選單</button>
 <script>window.STAR_ROOM='wss://ai-game-playground.yutsai862162.workers.dev/';window.STAR_ONLY=1</script>
-<script src="js/hold.js?v=4e4c62e0"></script>
-<script src="js/engine.js?v=4e4c62e0"></script>
-<script src="js/audio.js?v=4e4c62e0"></script>
-<script src="js/places.js?v=4e4c62e0"></script>
-<script src="js/wind.js?v=4e4c62e0"></script>
-<script src="js/rain.js?v=4e4c62e0"></script>
-<script src="js/watch.js?v=4e4c62e0"></script>
-<script src="js/log.js?v=4e4c62e0"></script>
-<script src="js/fake.js?v=4e4c62e0"></script>
-<script src="js/girl.js?v=4e4c62e0"></script>
-<script src="js/anime.js?v=4e4c62e0"></script>
-<script src="js/moon.js?v=4e4c62e0"></script>
-<script src="js/dawn.js?v=4e4c62e0"></script>
-<script src="js/props.js?v=4e4c62e0"></script>
-<script src="js/hands.js?v=4e4c62e0"></script>
-<script src="js/dolls.js?v=4e4c62e0"></script><script src="js/puzzle.js?v=4e4c62e0"></script>
-<script src="js/cut.js?v=4e4c62e0"></script>
-<script src="js/guide.js?v=4e4c62e0"></script>
-<script src="js/scare.js?v=4e4c62e0"></script>
-<script src="js/more.js?v=4e4c62e0"></script>
-<script src="js/bus.js?v=4e4c62e0"></script>
-<script src="js/intro.js?v=4e4c62e0"></script>
-<script src="js/net.js?v=4e4c62e0"></script>
-<script src="js/cast.js?v=4e4c62e0"></script>
-<script src="js/warp.js?v=4e4c62e0"></script>
-<script src="js/mp.js?v=4e4c62e0"></script>
-<script src="js/tag.js?v=4e4c62e0"></script>
-<script src="js/mini.js?v=4e4c62e0"></script>
-<script src="js/mini3.js?v=4e4c62e0"></script>
-<script src="js/plaza.js?v=4e4c62e0"></script>
-<script src="js/zone.js?v=4e4c62e0"></script>
-<script src="js/hunt.js?v=4e4c62e0"></script>
-<script src="js/main.js?v=4e4c62e0"></script>
-<script src="shell.js?v=4e4c62e0"></script>
+<script src="js/hold.js?v=7ea57ffe"></script>
+<script src="js/engine.js?v=7ea57ffe"></script>
+<script src="js/audio.js?v=7ea57ffe"></script>
+<script src="js/places.js?v=7ea57ffe"></script>
+<script src="js/wind.js?v=7ea57ffe"></script>
+<script src="js/rain.js?v=7ea57ffe"></script>
+<script src="js/watch.js?v=7ea57ffe"></script>
+<script src="js/log.js?v=7ea57ffe"></script>
+<script src="js/fake.js?v=7ea57ffe"></script>
+<script src="js/girl.js?v=7ea57ffe"></script>
+<script src="js/anime.js?v=7ea57ffe"></script>
+<script src="js/moon.js?v=7ea57ffe"></script>
+<script src="js/dawn.js?v=7ea57ffe"></script>
+<script src="js/props.js?v=7ea57ffe"></script>
+<script src="js/hands.js?v=7ea57ffe"></script>
+<script src="js/dolls.js?v=7ea57ffe"></script><script src="js/puzzle.js?v=7ea57ffe"></script>
+<script src="js/cut.js?v=7ea57ffe"></script>
+<script src="js/guide.js?v=7ea57ffe"></script>
+<script src="js/scare.js?v=7ea57ffe"></script>
+<script src="js/more.js?v=7ea57ffe"></script>
+<script src="js/bus.js?v=7ea57ffe"></script>
+<script src="js/intro.js?v=7ea57ffe"></script>
+<script src="js/net.js?v=7ea57ffe"></script>
+<script src="js/cast.js?v=7ea57ffe"></script>
+<script src="js/warp.js?v=7ea57ffe"></script>
+<script src="js/mp.js?v=7ea57ffe"></script>
+<script src="js/tag.js?v=7ea57ffe"></script>
+<script src="js/mini.js?v=7ea57ffe"></script>
+<script src="js/mini3.js?v=7ea57ffe"></script>
+<script src="js/plaza.js?v=7ea57ffe"></script>
+<script src="js/zone.js?v=7ea57ffe"></script>
+<script src="js/hunt.js?v=7ea57ffe"></script>
+<script src="js/main.js?v=7ea57ffe"></script>
+<script src="shell.js?v=7ea57ffe"></script>
 </body>
 </html>
