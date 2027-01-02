@@ -15,6 +15,8 @@
     for (const o in scenes) E.scene.remove(scenes[o]); E.scene.add(scenes[k]); cur = k; const f = c.fog; E.U.uFogC.value.setRGB(f[0], f[1], f[2]); E.U.uFogD.value = f[3]; [pl.x, pl.z, pl.yaw] = c.spawn; pl.pitch = 0; pl.y = 0; await G.props(k, scenes[k], G.dawn.on); if (G.dawn.on) await G.dawn.dress(k, scenes[k]); else { E.U.uAmb.value.setRGB(...(c.fill || [0, 0, 0])); await G.dawn.ribbons(k, scenes[k]); if (G.quest && G.quest.dress) await G.quest.dress(scenes[k]); }
     E.render(performance.now() / 1000); $('load').style.opacity = 0; setTimeout(() => $('load').hidden = true, 600);
   }
+  // 派對換地圖：不蓋掉畫面上的卡片，先丟掉舊的再載新的（手機一次只放一張）
+  G.swapTo = async (k, on) => { const c = P[k]; cur = null; G.H.reset(); for (const o in scenes) { E.scene.remove(scenes[o]); G.dispose(scenes[o]); delete scenes[o]; } const sc = await E.loadScene('s/' + c.dir + '.json', c, n => on && on(n / (c.mb * 1e6))); scenes[k] = sc; E.scene.add(sc); const f = c.fog; E.U.uFogC.value.setRGB(f[0], f[1], f[2]); E.U.uFogD.value = f[3]; E.floorY = 0; E.noref = 0; [pl.x, pl.z, pl.yaw] = c.spawn; pl.pitch = 0; pl.y = 0; await G.props(k, sc, false); E.U.uAmb.value.setRGB(...(c.fill || [0, 0, 0])); await G.dawn.ribbons(k, sc); cur = k; audio.scene(P[k].amb); };
   let near = null; const fwd = [0, 0, 0];
   function findSpot() { const c = P[cur], cp = Math.cos(pl.pitch); fwd[0] = -Math.sin(pl.yaw) * cp; fwd[1] = Math.sin(pl.pitch); fwd[2] = -Math.cos(pl.yaw) * cp; let best = null, bs = 0; for (const s of G.spotList()) { const dx = s.p[0] - pl.x, dy = s.p[1] - 1.42 - pl.y, dz = s.p[2] - pl.z, d = Math.hypot(dx, dy, dz); if (Math.hypot(dx, dz) > s.r) continue; const a = (dx * fwd[0] + dy * fwd[1] + dz * fwd[2]) / d, lim = s.wide ? .86 : d < 1.1 ? .55 : .84; if (a > lim && a > bs) { bs = a; best = s; } else if (s.any && !best && a > -.75) best = s; } if (!best !== !near || best && (best.act !== near.act || best.say !== near.say || best.p[0] !== near.p[0] || best.p[2] !== near.p[2])) { near = best; const b = $('act'); b.hidden = !near; if (near) b.textContent = (touch ? '' : 'E　') + near.act; } }
   G.spotList = () => (G.quest ? G.quest.spots() : G.dawn.on ? G.dawn.spots() : P[cur].spots) || []; G.spotSeen = s => !!(lookd[cur] && lookd[cur].has(key(s))); const key = s => (G.dawn.on ? s.act + '|' : '') + s.p.map(v => +v.toFixed(1)).join();
@@ -28,10 +30,10 @@
   function goalUp(force, dt = 0) {
     let snap; let [s, t, find] = G.quest ? G.quest.goal() : G.dawn.on ? G.dawn.goal() : freeGoal(); if (s !== goalKey) { goalKey = s; stuck = 0; gT = SHOW; show = find ? 0 : SHOW; best = 1e9; $('gt').textContent = s; $('gp').textContent = G.quest && G.quest.place || P[cur].name; }
     const all = G.guide.coaching() || G.quest && !G.watch.store.get('walk1', 0) || G.dawn.on && G.dawn.dbg.X && G.dawn.dbg.X.ch; if (gT > 0 && !G.held()) gT -= dt; $('goal').classList.toggle('min', !all && gT <= 0);
-    if (!t) return G.guide.way(0, 0, 0); { let b = 1.2; for (const o of G.spotList()) { const e = Math.hypot(o.p[0] - t[0], o.p[2] - t[2]); if (e < b) { b = e; snap = o.p; } } if (b < 1.2) t = snap; } const d = Math.hypot(t[0] - pl.x, t[2] - pl.z); if (d < best - 1.5) { best = d; stuck = 0; } if (!G.held()) stuck += dt; if (show > 0) show -= dt;
+    if (!t) return G.guide.way(0, 0, 0); { let b = 1.2; for (const o of G.spotList()) { const e = Math.hypot(o.p[0] - t[0], o.p[2] - t[2]); if (e < b) { b = e; snap = o.p; } } if (b < 1.2) t = snap; } const d = Math.hypot(t[0] - pl.x, t[2] - pl.z) + (G.quest && G.quest.path && Math.abs(t[1] - 1.2 - pl.y) > 1.6 ? 4 : 0); if (d < best - 1.5) { best = d; stuck = 0; } if (!G.held()) stuck += dt; if (show > 0) show -= dt;
     if (!all && stuck > LONG && show <= 0) { show = gT = SHOW + 2; stuck = 0; } wayT = t; const on = (all || show > 0) && !G.held();
     if (G.quest && G.quest.still) { wayV = t; return G.guide.way(t, 0, on, 1); }
-    if ((wayN -= dt) <= 0 || force || !wayV || wayK !== t.join()) { wayN = .25; wayK = t.join(); const r = G.guide.path(cur, t); wayV = r.last ? t : [r.p[0], 1.3, r.p[1]]; wayD = r.d; }
+    if ((wayN -= dt) <= 0 || force || !wayV || wayK !== t.join()) { wayN = .25; wayK = t.join(); const r = G.guide.path(cur, t); wayV = r.last ? t : [r.p[0], 1.3 + (r.y || 0), r.p[1]]; wayD = r.d; }
     G.guide.way(wayV, wayD, on, d <= 1.6);
   }
   G.goalNow = () => { wayV = null; goalUp(1); };

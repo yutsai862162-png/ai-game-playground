@@ -43,5 +43,5 @@ ${END}gl_FragColor=vec4(o,s.a);}`;
     o.ribbon = v => { u.RB.value = v ? 1 : 0; };
     o.free = () => { g.dispose(); h.dispose(); m.material.dispose(); hm.material.dispose(); TX.dispose(); ST.dispose(); }; o.top = D.hi[1]; o.pose(0); return o;
   };
-  return { seat: make('seat'), walk: make('walk'), more: () => make('walk') };
+  return { seat: make('seat'), walk: make('walk'), more: () => make('walk'), sit: () => make('seat') };
 };
