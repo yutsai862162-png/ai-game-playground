@@ -6,7 +6,7 @@
 <script>
 // 測試版：每次打開都直接讀正式版（star/tag）最新的程式和場景，只在前後各加一個檔案，所以正式版更新，這裡就跟著更新
 (async () => {
-  const V = '0102-2040', here = new URL('./', location.href).href, base = new URL('../tag/', location.href).href;
+  const V = '0102-2059', here = new URL('./', location.href).href, base = new URL('../tag/', location.href).href;
   try {
     const r = await fetch(base + 'index.html', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); let h = await r.text(); const d = new Date(r.headers.get('last-modified') || Date.now()), p = n => String(n).padStart(2, '0'), id = (/js\/hunt\.js\?v=(\w{4})/.exec(h) || [])[1] || '';
     window.TRY = { v: V, sv: p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()), live: p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + (id ? '（' + id + '）' : ''), hide: '' };
