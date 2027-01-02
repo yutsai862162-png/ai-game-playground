@@ -1,6 +1,6 @@
 window.G = window.G || {};
 (() => {
-  const R = G.tag = { COUNT: 8e3, PLAY: 270e3, SAFE: 6e3, SOLO: 30e3, LIVES: 3, CARD: 7e3, CALM: 3500, P: { COUNT: 8e3, PLAY: 190e3 }, HOLD: 9e3, SELF: 7e3, SELF2: 15e3, DARK: 9e3, DARKCD: 32e3, LOCK: 8e3, LOCKCD: 26e3, BRK: 3, BRKCD: 14e3, FZ: 5e3, FZCD: 40e3, FZGAP: 10e3, PER: 26e3, UP: 23e3, BELL: 8e3, UPCD: 20e3, RIDE: 45e3, CARS: 4, W: { PLAY: 90e3, AUTO: 6500, MIN: 1700, RED: 3800, MINR: 1500, LATE: 2500 }, K: { start: 1, note: 2, catch: 3, free: 4, hide: 5, out: 6, exit: 7, look: 8, over: 9, clone: 10, turn: 11, back: 12, touch: 13, task: 14, brk: 15, pull: 16, dark: 17, lock: 18, self: 19, car: 20, off: 21, freeze: 22, up: 23, down: 24, bye: 200 } }, K = R.K;
+  const R = G.tag = { COUNT: 8e3, PLAY: 270e3, SAFE: 6e3, SOLO: 30e3, LIVES: 3, CARD: 7e3, CALM: 3500, P: { COUNT: 8e3, PLAY: 190e3 }, HOLD: 9e3, SELF: 7e3, SELF2: 15e3, DARK: 9e3, DARKCD: 32e3, LOCK: 8e3, LOCKCD: 26e3, BRK: 3, BRKCD: 14e3, FZ: 5e3, FZCD: 40e3, FZGAP: 10e3, PER: 26e3, UP: 23e3, BELL: 8e3, UPCD: 20e3, RIDE: 45e3, CARS: 4, W: { PLAY: 90e3, AUTO: 6500, MIN: 1700, RED: 3800, MINR: 1500, LATE: 2500 }, K: { start: 1, note: 2, catch: 3, free: 4, hide: 5, out: 6, exit: 7, look: 8, over: 9, clone: 10, turn: 11, back: 12, touch: 13, task: 14, brk: 15, pull: 16, dark: 17, lock: 18, self: 19, car: 20, off: 21, freeze: 22, up: 23, down: 24, who: 25, bye: 200 } }, K = R.K;
   R.NT = 15; R.WHEEL = 13; R.STAR = 14; const HOUSE = [0, 1, 2], CAR = 7, BACK = [10, 11, 12, 13, 14], RING = [0, 1, 2, 4, 3, 6, 9, 5, 8, 7, 14, 13, 12, 11, 10];
   R.LOOP = [[0, -12.5], [-4.5, -15], [-6.25, -18.5], [-8, -23.5], [-12.5, -27], [-9, -36.5], [0, -41], [9, -36.5], [9.25, -29.75], [10.75, -27], [12.75, -24.5], [14, -19.5], [13, -19], [9.5, -18.25], [6.25, -18.5], [4.5, -15.5]];
   const LEN = R.LOOP.map((p, i) => { const q = R.LOOP[(i + 1) % R.LOOP.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]); }), SUM = LEN.reduce((a, b) => a + b);
@@ -12,6 +12,7 @@ window.G = window.G || {};
   const land = (s, i, t) => { if (s.up[i] === undefined) return; delete s.up[i]; s.upc[i] = t; s.safe[i] = t + 3000; }; R.upWait = (s, i, t) => Math.max(0, (s.upc[i] === undefined ? -1e9 : s.upc[i]) + R.UPCD - t);
   R.HOME = [[25.2, -12.4, -2.4], [25.2, -22.6, -.8], [35.6, -12.6, 2.4], [35.4, -22.4, .8]]; R.home = () => R.HOME.map(([x, z, y]) => ({ x, z, y, by: -1, t: 0, off: -1e9 }));
   R.selfT = (s, i) => s.n[i] < R.LIVES ? R.SELF : R.SELF2;
+  R.who = (W, e) => { if (e.k === K.bye) delete W[e.id]; if (e.k !== K.who || e.a < 1 || e.a > 4) return false; const c = e.a - 1; for (const i in W) if (+i !== e.id && W[i] === c) return false; W[e.id] = c; return true; };
   R.fresh = () => ({ ph: 'room', round: 0, last: -1, tm: 0 });
   const kids = s => s.kids.filter(i => !s.gone[i]), free = s => kids(s).filter(i => !s.got[i] && !s.exit[i]); R.free = free; R.kidsLeft = kids;
   const add = (s, i, n) => { if (s.pts) s.pts[i] = (s.pts[i] || 0) + n; };

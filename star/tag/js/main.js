@@ -57,7 +57,7 @@
     G.H.cam(dt, E.cam); if (playing) { if (!paused) goalUp(0, dt); G.guide.tick(dt); }
     if (cur === 'park') { const d = Math.hypot(x, z + 30); audio.boxGain = playing && (!G.dawn.on || G.dawn.dbg.lit()) ? Math.max(0, Math.min(1, 1.5 - d / 26)) : 0; audio.boxPan = Math.sin(Math.atan2(x, z + 30) + Math.PI - yaw) * -.7; }
     if (cur === 'street') { const d = Math.hypot(x + 5.6, z + 1.9); audio.tick = playing ? Math.max(0, 1 - d / 9) : 0; }
-    G.windOn = playing && !paused; G.update && G.update(dt, t); if (dn && !paused) G.dawn.tick(dt, t); if (G.quest && $('menu').hidden) G.quest.tick(dt, t); if (!cur) return; E.render(t);
+    G.windOn = playing && !paused; G.update && G.update(dt, t); if (dn && !paused) G.dawn.tick(dt, t); if (G.quest && $('menu').hidden) G.quest.tick(dt, t); if (!cur || G.warp && G.warp.vid && G.cut.on) return; E.render(t);
     if (playing) { acc.push(dt); if (acc.length > 90) { const m = acc.reduce((a, b) => a + b) / acc.length; acc = []; if (m > 1 / 38 && scale > .6) { scale = Math.max(.6, scale - .12); rz = 1; } else if (m > 1 / 34 && set.q !== 'low') { set.q = set.q === 'high' ? 'mid' : 'low'; scale = .85; qs(); rz = 1; } } }
   }
   const stick = $('stick'), nub = stick.firstElementChild, view = $('view'); let locked = false, drag = null;

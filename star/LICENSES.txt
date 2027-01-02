@@ -232,3 +232,8 @@ Ferris wheel plaza and mirror maze props (modified: fewer polygons, smaller text
 Ferris wheel, mirror maze, booths, claw machines and signs: made for this game
 Numerals on the clock: Noto Sans TC, SIL Open Font License 1.1 (made into shapes, font file not included)
 Lettering on the signs: LXGW WenKai TC, SIL Open Font License 1.1 (used to draw pictures, font file not included)
+
+Multiplayer opening film: generated for this game with Higgsfield Anime Studio (AI generated), 2 January 2027. Reference pictures are original character drawings; no photographs were used
+Opening film music, and the piano in the landing sound: generated for this game with ElevenLabs Music v2.5 through Higgsfield (AI generated, not a recording); the slowed, detuned ending was made for this game
+Plucked cello in the landing sound: VSCO 2 Community Edition (github.com/sgossner/VSCO-2-CE), CC0 1.0
+Three anime style player characters: 3D shapes generated through Higgsfield from original character drawings, then repainted, rigged and animated for this game
