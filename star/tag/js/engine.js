@@ -217,7 +217,7 @@ c=gl_FragColor.rgb;c=clamp((c-.03)/.94,0.,1.);c=mix(c,c*c*(3.-2.*c),.42);c+=(h(u
   const fcam = new T.PerspectiveCamera(74, 1, .25, 32), mcam = new T.PerspectiveCamera(), dark = new T.Texture(); const plane = new T.Plane(), V3 = () => new T.Vector3(), tmp = V3(), clipV = new T.Vector4();
   E.flash = { on: false, pow: 1, k: 0 };
   const blit = (m, target) => { quad.material = m; renderer.setRenderTarget(target); renderer.render(qs, qc); };
-  E.floorY = 0; const shS = new T.Scene();
+  Object.defineProperty(E, 'refl', { get: () => q.refl }); E.floorY = 0; const shS = new T.Scene();
   E.render = function (time) {
     renderer.info.reset(); U.uTime.value = time; cam.updateMatrixWorld(); const d = tmp.set(0, 0, -1).applyQuaternion(cam.quaternion);
     const f = E.flash; f.k += ((f.on ? 1 : 0) - f.k) * .3; if (f.k < .01) f.k = 0; U.uFC.value.setRGB(1.25, 1.10, .88).multiplyScalar(f.k * f.pow); U.uFP.value.set(.16, -.20, -.02).applyQuaternion(cam.quaternion).add(cam.position); if (!f.dir) f.dir = d.clone(); f.dir.lerp(d, .28).normalize(); U.uFD.value.copy(f.dir);

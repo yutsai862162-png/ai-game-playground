@@ -198,7 +198,7 @@ body.combo #stick,body.combo #lamp,body.combo #say,body.turn #stick,body.turn #l
 body.room #mpanel{z-index:30}body.room #mbtn{display:none!important}body.hunt #bag{display:none!important}
 .rb{display:inline-block;width:17px;height:17px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
 #hh{position:fixed;z-index:11;left:50%;top:max(8px,var(--st));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:5px 14px;border-radius:22px;background:rgba(4,7,9,.66);font:700 21px/1.4 var(--ui);color:#f7f5ea;white-space:nowrap;width:max-content;pointer-events:none}#hh[hidden],#hcount[hidden],#hmask[hidden],#hpeek[hidden]{display:none}
-#hh b{min-width:2.4em;text-align:center;font-variant-numeric:tabular-nums}#hh b.sh{color:#f6a08f}#hh b.n{min-width:1.2em;margin-left:3px;color:#f7e6bd}#hh>*{flex:none}#hh span{display:flex;flex:none;align-items:center;white-space:nowrap}#hh em{font:500 15px var(--ui);margin-left:4px}#hh .hg .rb{opacity:.35;box-shadow:0 0 0 2px #f6a08f}#hh .hx .rb{box-shadow:0 0 0 3px #f6d24a}#hh .hq{opacity:.3}#hh u{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);text-decoration:none;font:500 16px var(--ui);background:rgba(4,7,9,.8);padding:3px 12px;border-radius:6px}
+.gpk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 4px;width:100%}.gpk button{display:flex;align-items:center;gap:9px;min-height:48px;padding:4px 12px;border:1px solid rgba(240,238,226,.35);border-radius:8px;background:rgba(8,12,14,.6);color:#aeb6ae;font:700 17px/1.2 var(--ui);text-align:left;touch-action:manipulation}.gpk i{flex:none;width:20px;height:20px;border:2px solid currentColor;border-radius:5px;position:relative}.gpk .on{color:#fff6d8;border-color:#f6d24a;background:rgba(246,210,74,.16)}.gpk .on i{background:#f6d24a;border-color:#f6d24a}.gpk .on i::after{content:'';position:absolute;left:5px;top:0;width:5px;height:11px;border:solid #241b05;border-width:0 3px 3px 0;transform:rotate(42deg)}#hwl{position:fixed;z-index:10;right:calc(14px + var(--sr));top:calc(62px + var(--st));width:13px;height:min(34vh,190px);border-radius:7px;border:1px solid rgba(240,238,226,.55);background:rgba(190,205,215,.16);pointer-events:none}#hwl[hidden],#hwl u[hidden]{display:none}#hwl i{position:absolute;left:0;right:0;bottom:0;border-radius:0 0 6px 6px;background:linear-gradient(#3d5a72,#05090c 30%)}#hwl u{position:absolute;left:50%;width:13px;height:13px;margin:0 0 -6px -7px;border-radius:50%;box-shadow:0 0 0 1.5px #0a0e10}#hwl u.me{width:18px;height:18px;margin:0 0 -9px -9px;box-shadow:0 0 0 2.5px #fff}#hh i.rg{width:15px;height:15px;margin-left:5px;border-radius:50%;border:4px solid #f0705c;font:700 12px/15px var(--ui);color:#fff;text-align:center;font-style:normal;box-sizing:content-box}#hh b.dl{font-size:15px;color:#b9c6cf}#hh b.wl{color:#a9dcff;white-space:nowrap}#hh b{min-width:2.4em;text-align:center;font-variant-numeric:tabular-nums}#hh b.sh{color:#f6a08f}#hh b.n{min-width:1.2em;margin-left:3px;color:#f7e6bd}#hh>*{flex:none}#hh span{display:flex;flex:none;align-items:center;white-space:nowrap}#hh em{font:500 15px var(--ui);margin-left:4px}#hh .hg .rb{opacity:.35;box-shadow:0 0 0 2px #f6a08f}#hh .hx .rb{box-shadow:0 0 0 3px #f6d24a}#hh .hq{opacity:.3}#hh u{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);text-decoration:none;font:500 16px var(--ui);background:rgba(4,7,9,.8);padding:3px 12px;border-radius:6px}
 #hmask{position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(ellipse 62% 74% at 50% 50%,transparent 62%,rgba(0,0,0,.55) 84%,rgba(0,0,0,.9) 104%)}
 #hpeek{position:fixed;inset:0;z-index:8;pointer-events:none;background:linear-gradient(97deg,#030405 25%,rgba(3,4,5,.86) 29%,transparent 36%),linear-gradient(-96deg,#030405 24%,rgba(3,4,5,.86) 28%,transparent 35%),linear-gradient(0deg,rgba(0,0,0,.7),transparent 30%)}
 #hst{position:fixed;z-index:11;left:50%;top:calc(54px + max(0px,var(--st)));transform:translateX(-50%);padding:5px 22px;border-radius:8px;font:700 27px/1.35 var(--ui);white-space:nowrap;pointer-events:none;background:rgba(6,40,24,.82);color:#d8f6dc;min-width:3.6em;text-align:center}#hst.rd{background:rgba(120,22,16,.92);color:#fff3ee}#hst[hidden],#hfk[hidden],#hev[hidden]{display:none}#title h1{white-space:nowrap}
@@ -274,7 +274,7 @@ body.room #mpanel{z-index:30}body.room #mbtn{display:none!important}body.hunt #b
   <p class="keys" id="keys"></p></div></div>
 <div class="sheet" id="mconf" hidden><h2>重新開始？</h2><p>會回到下雨的那一晚，從頭玩起。看過的結局和回憶都會留著。</p><button class="wide main" id="mcy">重新開始</button><button class="wide" id="mcn">不要，回去</button></div></div>
 <div id="cut" hidden role="dialog" aria-label="短片"><video id="cutv" muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-hidden="true" tabindex="-1"></video><button id="cuttap" hidden>點一下，繼續看</button><button id="cutskip">跳過</button></div>
-<div id="hmask" aria-hidden="true" hidden></div><div id="hst" role="status" hidden></div><button id="hfk" type="button" hidden>假裝回頭</button><div id="hfz" role="status" hidden><p>被暫停了</p><b>5</b></div><div id="hinv" aria-hidden="true" hidden></div><div id="hear" role="status" hidden><i><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M20 3 37 26 20 19 3 26Z"/></svg></i><p></p></div><div id="hb" hidden><button type="button" id="hbp" hidden><small></small>暫停<b></b></button><button type="button" id="hbl" hidden><small></small>鎖門<b></b></button><button type="button" id="hbk" hidden><small></small>關燈<b></b></button><button type="button" id="hbs" hidden><small></small><span></span><b></b></button><button type="button" id="hbj" hidden>跳下去</button><button type="button" id="hbd"><small></small>衝刺<b></b></button></div><div id="mini" role="dialog" aria-label="小任務" hidden><canvas id="minic"></canvas><p id="minit"></p><p id="minin" hidden></p><p id="miniw" role="status" hidden>鈴鐺聲靠近</p><div id="minib" hidden><i></i></div><p id="minig" hidden>好了！</p><button type="button" id="minix">先不做</button></div><div id="hev" role="status" aria-live="polite" hidden></div><div id="hpeek" aria-hidden="true" hidden></div><div id="hh" hidden></div><div id="hcount" role="status" hidden><p>閉上眼睛，數到一百</p><b></b></div>
+<div id="hmask" aria-hidden="true" hidden></div><div id="hst" role="status" hidden></div><button id="hfk" type="button" hidden>假裝回頭</button><div id="hfz" role="status" hidden><p>被暫停了</p><b>5</b></div><div id="hinv" aria-hidden="true" hidden></div><div id="hear" role="status" hidden><i><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M20 3 37 26 20 19 3 26Z"/></svg></i><p></p></div><div id="hb" hidden><button type="button" id="hbp" hidden><small></small>暫停<b></b></button><button type="button" id="hbl" hidden><small></small>鎖門<b></b></button><button type="button" id="hbk" hidden><small></small>關燈<b></b></button><button type="button" id="hbs" hidden><small></small><span></span><b></b></button><button type="button" id="hbj" hidden>跳下去</button><button type="button" id="hbd"><small></small>衝刺<b></b></button></div><div id="mini" role="dialog" aria-label="小任務" hidden><canvas id="minic"></canvas><p id="minit"></p><p id="minin" hidden></p><p id="miniw" role="status" hidden>鈴鐺聲靠近</p><div id="minib" hidden><i></i></div><p id="minig" hidden>好了！</p><button type="button" id="minix">先不做</button></div><div id="hev" role="status" aria-live="polite" hidden></div><div id="hpeek" aria-hidden="true" hidden></div><div id="hh" hidden></div><div id="hwl" aria-hidden="true" hidden><i></i><u hidden></u><u hidden></u><u hidden></u><u hidden></u></div><div id="hcount" role="status" hidden><p>閉上眼睛，數到一百</p><b></b></div>
 <div id="dark" hidden></div>
 <div id="fview" role="alert" hidden><img id="fwin" alt="月亮先生站在窗戶外面，看著裡面"><p></p></div>
 <div id="mstar" role="status" aria-live="polite" hidden></div>
@@ -285,40 +285,40 @@ body.room #mpanel{z-index:30}body.room #mbtn{display:none!important}body.hunt #b
 <div class="screen" id="fatal" hidden><h2>場景開不起來</h2><p id="ferr"></p></div>
 <button id="mbtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="#f7f5ea" stroke-width="2.3" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>選單</button>
 <script>window.STAR_ROOM='wss://ai-game-playground.yutsai862162.workers.dev/';window.STAR_ONLY=1</script>
-<script src="js/hold.js?v=7b57f886"></script>
-<script src="js/engine.js?v=7b57f886"></script>
-<script src="js/audio.js?v=7b57f886"></script>
-<script src="js/places.js?v=7b57f886"></script>
-<script src="js/wind.js?v=7b57f886"></script>
-<script src="js/rain.js?v=7b57f886"></script>
-<script src="js/watch.js?v=7b57f886"></script>
-<script src="js/log.js?v=7b57f886"></script>
-<script src="js/fake.js?v=7b57f886"></script>
-<script src="js/girl.js?v=7b57f886"></script>
-<script src="js/anime.js?v=7b57f886"></script>
-<script src="js/moon.js?v=7b57f886"></script>
-<script src="js/dawn.js?v=7b57f886"></script>
-<script src="js/props.js?v=7b57f886"></script>
-<script src="js/hands.js?v=7b57f886"></script>
-<script src="js/dolls.js?v=7b57f886"></script><script src="js/puzzle.js?v=7b57f886"></script>
-<script src="js/cut.js?v=7b57f886"></script>
-<script src="js/guide.js?v=7b57f886"></script>
-<script src="js/scare.js?v=7b57f886"></script>
-<script src="js/more.js?v=7b57f886"></script>
-<script src="js/bus.js?v=7b57f886"></script>
-<script src="js/intro.js?v=7b57f886"></script>
-<script src="js/net.js?v=7b57f886"></script>
-<script src="js/cast.js?v=7b57f886"></script>
-<script src="js/warp.js?v=7b57f886"></script>
-<script src="js/mp.js?v=7b57f886"></script>
-<script src="js/tag.js?v=7b57f886"></script>
-<script src="js/mini.js?v=7b57f886"></script>
-<script src="js/mini3.js?v=7b57f886"></script>
-<script src="js/plaza.js?v=7b57f886"></script>
-<script src="js/zone.js?v=7b57f886"></script>
-<script src="js/wet.js?v=7b57f886"></script>
-<script src="js/hunt.js?v=7b57f886"></script>
-<script src="js/main.js?v=7b57f886"></script>
-<script src="shell.js?v=7b57f886"></script>
+<script src="js/hold.js?v=ae8ac199"></script>
+<script src="js/engine.js?v=ae8ac199"></script>
+<script src="js/audio.js?v=ae8ac199"></script>
+<script src="js/places.js?v=ae8ac199"></script>
+<script src="js/wind.js?v=ae8ac199"></script>
+<script src="js/rain.js?v=ae8ac199"></script>
+<script src="js/watch.js?v=ae8ac199"></script>
+<script src="js/log.js?v=ae8ac199"></script>
+<script src="js/fake.js?v=ae8ac199"></script>
+<script src="js/girl.js?v=ae8ac199"></script>
+<script src="js/anime.js?v=ae8ac199"></script>
+<script src="js/moon.js?v=ae8ac199"></script>
+<script src="js/dawn.js?v=ae8ac199"></script>
+<script src="js/props.js?v=ae8ac199"></script>
+<script src="js/hands.js?v=ae8ac199"></script>
+<script src="js/dolls.js?v=ae8ac199"></script><script src="js/puzzle.js?v=ae8ac199"></script>
+<script src="js/cut.js?v=ae8ac199"></script>
+<script src="js/guide.js?v=ae8ac199"></script>
+<script src="js/scare.js?v=ae8ac199"></script>
+<script src="js/more.js?v=ae8ac199"></script>
+<script src="js/bus.js?v=ae8ac199"></script>
+<script src="js/intro.js?v=ae8ac199"></script>
+<script src="js/net.js?v=ae8ac199"></script>
+<script src="js/cast.js?v=ae8ac199"></script>
+<script src="js/warp.js?v=ae8ac199"></script>
+<script src="js/mp.js?v=ae8ac199"></script>
+<script src="js/tag.js?v=ae8ac199"></script>
+<script src="js/mini.js?v=ae8ac199"></script>
+<script src="js/mini3.js?v=ae8ac199"></script>
+<script src="js/plaza.js?v=ae8ac199"></script>
+<script src="js/zone.js?v=ae8ac199"></script>
+<script src="js/wet.js?v=ae8ac199"></script><script src="js/arcs.js?v=ae8ac199"></script>
+<script src="js/hunt.js?v=ae8ac199"></script>
+<script src="js/main.js?v=ae8ac199"></script>
+<script src="shell.js?v=ae8ac199"></script>
 </body>
 </html>
