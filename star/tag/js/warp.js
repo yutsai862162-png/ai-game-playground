@@ -55,7 +55,7 @@ float z=mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),
   W.FALL = .46; W.high = a => a < 0 ? 3.5 : a < W.FALL ? 3.5 * (1 - (a / W.FALL) ** 2) : 0;
   let D = new Map(), F = [];
   W.drop = (sc, id, x, z, a, self) => { let d = D.get(id); if (!d) { d = { h: hole(1.0), g: spr(3.4, [.75, .55, .28]), sc }; d.h.rotation.x = Math.PI / 2; d.g.renderOrder = 3; sc.add(d.h, d.g); D.set(id, d); } const k = sm(-.45, -.1, a) * (1 - sm(.55, 1.05, a)); d.h.position.set(x, 4.3, z); d.g.position.set(x, 4.1, z); d.h.u.k.value = k; d.h.u.t.value = a + 3; d.g.material.uniforms.k.value = k * (self ? .25 : .7); d.h.visible = d.g.visible = k > .001; if (!d.hit && a >= W.FALL) { d.hit = 1; if (a < 1) { F.push(W.burst(sc, x, .02, z - (self ? 1.9 : 0), self ? 20 : 13, self ? .95 : 1)); const b = SND['drop.b']; if (rd()) b ? A().spot(b, self ? .5 : .16, .2).set(0, 0) : A().thud(self ? .06 : .025); } } };
-  W.drops = dt => { F = F.filter(f => f.tick(dt)); }; W.undrop = () => { D.forEach(d => { d.sc.remove(d.h, d.g); for (const m of [d.h, d.g]) { m.geometry.dispose(); m.material.dispose(); } }); D.clear(); F.forEach(f => f.tick(9)); F = []; };
+  W.pop = (sc, x, y, z) => { F.push(W.burst(sc, x, y, z, 11, .8)); }; W.drops = dt => { F = F.filter(f => f.tick(dt)); }; W.undrop = () => { D.forEach(d => { d.sc.remove(d.h, d.g); for (const m of [d.h, d.g]) { m.geometry.dispose(); m.material.dispose(); } }); D.clear(); F.forEach(f => f.tick(9)); F = []; };
 
   const SH = W.SH = [
     { a: 0, b: 2.5, w: 0, cam: k => [[1.05 - .1 * k, 1.05, 2.5 - .25 * k], [1.5 - .1 * k, .82, -2.4], 3.15 - .15 * k, 2.2] },
