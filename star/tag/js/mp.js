@@ -3,6 +3,7 @@ window.G = window.G || {};
   const M = G.mp = { on: false, body: new Map() }, N = () => G.net; const kit = new Map(), spare = new Map(); let par = null;
   const C = () => G.cast.list, key = c => C()[c].d ? 'd' + c : C()[c].f, who = c => { const f = key(c), D = C()[c].d; let k = kit.get(f); if (!k) { kit.set(f, k = { K: null }); k.p = (D ? G.Dummy(G.state.E, D) : C()[c].anime ? G.Anime(G.state.E, f, null, C()[c].anime) : G.Girl(G.state.E, null, f)).then(K => k.K = K).catch(e => { console.warn('cast', f, e); if (f === C()[0].f) { kit.delete(f); throw e; } return who(0).then(K => k.K = K); }); } return k.p; }, have = c => (kit.get(key(c)) || {}).K, born = c => { const b = have(c).more(); if (b.move) { b.t0 = [b.u.tMin.value, b.u.tMax.value]; b.top = b.u.lo.value.y + b.u.sz.value.y; }  C()[c].rb !== undefined && b.color(C()[c].rb); b.ch = c; b.ph = 1; return b; };
   M.fresh = async c => { await who(c); return born(c); };
+  M.twin = async c => { await who(c); const b = born(c); b.light(LIT.park); b.pose(1); return b; };
   M.ch = id => 0; M.need = c => { G.state.E && who(c).catch(() => { }); };
   M.names = ['紅緞帶', '黃緞帶', '藍緞帶', '白緞帶'];
   const LIT = { park: { sun: [-.55, .50, .62, .55, .60, .80], amb: [.20, .22, .30], k: .55 }, school: { sun: [.2, 1, .3, .30, .34, .36], amb: [.22, .24, .25], k: .5 }, street: { sun: [.2, .9, .4, .5, .42, .34], amb: [.20, .19, .20], k: .5 } };

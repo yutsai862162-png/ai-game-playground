@@ -22,6 +22,6 @@ window.G = window.G || {};
     const el = Math.min(.2, (t - (N.lt || t)) / 1000); N.lt = t;
     for (const p of N.peers.values()) { const q = p.q; if (!q.length) continue; const want = Math.max(130, Math.min(500, 115 + (p.jit || 0) * 1.1)); p.d = p.d === undefined ? want : p.d + (want - p.d) * Math.min(1, el * (want > p.d ? 4 : .5)); const at = t - p.d; while (q.length > 2 && q[1].t <= at) q.shift(); const a = q[0], b = q[1]; let x = a.x, z = a.z, y = a.yaw, sp = a.sp, fl = a.f, ac = a.a;
       if (b) { const k = Math.max(0, Math.min(1, (at - a.t) / (b.t - a.t))), d = ((b.yaw - a.yaw + 9.42478) % 6.283185) - 3.141593; x += (b.x - a.x) * k; z += (b.z - a.z) * k; y += d * k; sp += (b.sp - a.sp) * k; fl = b.f; ac = b.a; if (at > b.t) {  const u = Math.min(.25, (at - b.t) / 1000), g = (b.t - a.t) / 1000; if (g > .02 && at < b.t + 600) { x += (b.x - a.x) / g * u; z += (b.z - a.z) / g * u; } else sp = 0; } }
-  const dx = x - p.x, dz = z - p.z, h = Math.hypot(dx, dz), m = 5.2 * el; if (!p.has || h > 5) { p.x = x; p.z = z; p.has = 1; } else { const k = h > m ? m / h : 1; p.x += dx * k; p.z += dz * k; } p.yaw = y; p.sp = sp; p.f = fl; p.a = ac; }
+      if (p.jump) {  const J = p.jump; if (t > J.e || Math.hypot(x - J.x, z - J.z) < .5) { p.jump = null; p.has = 0; } else { p.x = x = J.x; p.z = z = J.z; } }  const dx = x - p.x, dz = z - p.z, h = Math.hypot(dx, dz), m = 5.2 * el; if (!p.has || h > 5) { p.x = x; p.z = z; p.has = 1; } else { const k = h > m ? m / h : 1; p.x += dx * k; p.z += dz * k; } p.yaw = y; p.sp = sp; p.f = fl; p.a = ac; }
   };
 })();
