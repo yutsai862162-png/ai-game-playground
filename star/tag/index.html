@@ -204,7 +204,7 @@ body.room #mpanel{z-index:30}body.room #mbtn{display:none!important}body.hunt #b
 #hst{position:fixed;z-index:11;left:50%;top:calc(54px + max(0px,var(--st)));transform:translateX(-50%);padding:5px 22px;border-radius:8px;font:700 27px/1.35 var(--ui);white-space:nowrap;pointer-events:none;background:rgba(6,40,24,.82);color:#d8f6dc;min-width:3.6em;text-align:center}#hst.rd{background:rgba(120,22,16,.92);color:#fff3ee}#hst[hidden],#hfk[hidden],#hev[hidden]{display:none}#title h1{white-space:nowrap}
 #hfk{position:fixed;z-index:11;right:calc(20px + var(--sr));bottom:calc(26px + var(--sb));min-height:58px;padding:0 18px;border:1px solid rgba(240,238,226,.6);border-radius:8px;background:rgba(8,12,14,.8);font:700 18px var(--ui)}
 #hev{position:fixed;z-index:13;left:50%;top:38%;transform:translate(-50%,-50%);padding:10px 28px;border-radius:10px;background:rgba(4,7,9,.86);border:1px solid #e8b838;font:700 30px/1.4 var(--ui);color:#f7e6bd;white-space:nowrap;pointer-events:none}#hev.in{animation:hev .35s ease-out}@keyframes hev{from{opacity:0;transform:translate(-50%,-30%)}}
-#hb{position:fixed;z-index:11;right:calc(20px + var(--sr));bottom:calc(26px + var(--sb));width:134px;height:134px;pointer-events:none}#hb[hidden],#hb [hidden],#mini[hidden]{display:none}#hb button{position:absolute;width:62px;height:62px;padding:0;border-radius:50%;border:1px solid rgba(240,238,226,.6);background:rgba(8,12,14,.72);color:#f7f5ea;font:700 18px/1.15 var(--ui);pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center}#hbd{left:0;bottom:0;border-color:#f6d24a!important}#hbk{right:0;top:0}#hbl{left:0;top:0}#hbp{right:0;top:0;border-color:#a9dcff!important}#hbs{left:0;top:0;border:2px solid var(--c)!important;white-space:nowrap}#hb #hbs.s3{font-size:16px}#hb #hbs.lit{background:var(--c);color:#14100a}#hb #hbs.lit b{color:#14100a}#hear{position:fixed;z-index:10;left:50%;top:50%;width:0;height:0;pointer-events:none;color:#bfe6ff;--r:min(90px,33vh)}#hear[hidden],#hinv[hidden]{display:none}#hear i{position:absolute;left:calc(var(--r)*-1);top:calc(var(--r)*-1);width:calc(var(--r)*2);height:calc(var(--r)*2)}#hear svg{position:absolute;left:50%;top:0;width:44px;margin-left:-22px;fill:currentColor;filter:drop-shadow(0 1px 4px #000)}#hear p{position:absolute;left:0;top:-15px;transform:translateX(-50%);margin:0;font:700 19px/30px var(--ui);white-space:nowrap;text-shadow:0 0 5px #000,0 0 12px #000}#hear.nr{color:#ff9a7a}#wh .csk{margin:6px 0 0;font:16px/1.35 var(--ui);color:#e9e7da;text-align:center;text-shadow:0 1px 5px #000}#wh .csk b,#mpanel .nt2 b{color:#f6d24a}#wh .csk b{margin-right:8px}#mpanel .hr.sk{list-style:none;padding-left:0}#mpanel .hr.sk b{margin:0 8px}#mpanel .hr.sk .rb{margin-right:6px}#mpanel a.src{color:#c9cdc2;font-size:16px;display:inline-block;padding:6px 0}#hb .lit small{color:#14100a!important}@media (orientation:portrait){#title #wh .csk{margin-bottom:12px}.only #title .tin{padding-top:31vh}}#hinv{position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(190,220,255,0) 45%,rgba(170,205,245,.38))}#hb .dim{opacity:.62}#hb #hbp.lit{background:#a9dcff;color:#0a1a26}#hb #hbp.lit b{color:#0a1a26}#hb small{font:500 11px var(--ui);color:#c9cabf}#hb small:empty,#hb b:empty{display:none}#hb .cd{color:rgba(247,245,234,.45);border-color:rgba(240,238,226,.25)!important}#hb b{font:700 15px/1 var(--ui);color:#f6d24a}#hb .lit{background:rgba(246,210,74,.9);color:#241b05}
+#hb{position:fixed;z-index:11;right:calc(20px + var(--sr));bottom:calc(26px + var(--sb));width:134px;height:134px;pointer-events:none}#hb[hidden],#hb [hidden],#mini[hidden]{display:none}#hb button{position:absolute;width:62px;height:62px;padding:0;border-radius:50%;border:1px solid rgba(240,238,226,.6);background:rgba(8,12,14,.72);color:#f7f5ea;font:700 18px/1.15 var(--ui);pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center}#hbd{left:0;bottom:0;border-color:#f6d24a!important}#hb #hbd::before{content:'';position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--rc,#8b938f) var(--f,0deg),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(closest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));pointer-events:none}#hb #hbd.lit{--rc:#ffe27a;background:#f6d24a;color:#241b05;box-shadow:0 0 22px rgba(246,210,74,.75)}#hb #hbd.lit b{color:#241b05}#hb #hbj{left:-96px;bottom:0;width:84px;height:62px;border-radius:31px;background:#f6d24a;color:#241b05;border-color:#fff3c4;box-shadow:0 2px 14px rgba(0,0,0,.55)}#hbk{right:0;top:0}#hbl{left:0;top:0}#hbp{right:0;top:0;border-color:#a9dcff!important}#hbs{left:0;top:0;border:2px solid var(--c)!important;white-space:nowrap}#hb #hbs.s3{font-size:16px}#hb #hbs.lit{background:var(--c);color:#14100a}#hb #hbs.lit b{color:#14100a}#hear{position:fixed;z-index:10;left:50%;top:50%;width:0;height:0;pointer-events:none;color:#bfe6ff;--r:min(90px,33vh)}#hear[hidden],#hinv[hidden]{display:none}#hear i{position:absolute;left:calc(var(--r)*-1);top:calc(var(--r)*-1);width:calc(var(--r)*2);height:calc(var(--r)*2)}#hear svg{position:absolute;left:50%;top:0;width:44px;margin-left:-22px;fill:currentColor;filter:drop-shadow(0 1px 4px #000)}#hear p{position:absolute;left:0;top:-15px;transform:translateX(-50%);margin:0;font:700 19px/30px var(--ui);white-space:nowrap;text-shadow:0 0 5px #000,0 0 12px #000}#hear.nr{color:#ff9a7a}#wh .csk{margin:6px 0 0;font:16px/1.35 var(--ui);color:#e9e7da;text-align:center;text-shadow:0 1px 5px #000}#wh .csk b,#mpanel .nt2 b{color:#f6d24a}#wh .csk b{margin-right:8px}#mpanel .hr.sk{list-style:none;padding-left:0}#mpanel .hr.sk b{margin:0 8px}#mpanel .hr.sk .rb{margin-right:6px}#mpanel a.src{color:#c9cdc2;font-size:16px;display:inline-block;padding:6px 0}#hb .lit small{color:#14100a!important}@media (orientation:portrait){#title #wh .csk{margin-bottom:12px}.only #title .tin{padding-top:31vh}}#hinv{position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(190,220,255,0) 45%,rgba(170,205,245,.38))}#hb .dim{opacity:.62}#hb #hbp.lit{background:#a9dcff;color:#0a1a26}#hb #hbp.lit b{color:#0a1a26}#hb small{font:500 11px var(--ui);color:#c9cabf}#hb small:empty,#hb b:empty{display:none}#hb .cd{color:rgba(247,245,234,.45);border-color:rgba(240,238,226,.25)!important}#hb b{font:700 15px/1 var(--ui);color:#f6d24a}#hb .lit{background:rgba(246,210,74,.9);color:#241b05}
 #hfz{position:fixed;inset:0;z-index:10;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 50%,rgba(120,180,220,.10) 30%,rgba(90,150,200,.42))}#hfz p{margin:0;font:700 20px var(--ui);color:#dff1ff;text-shadow:0 1px 6px #000}#hfz b{font:700 76px/1.1 var(--ui);color:#eaf6ff;text-shadow:0 2px 14px #000;font-variant-numeric:tabular-nums}#hfz[hidden]{display:none}#mini{box-sizing:border-box;position:fixed;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.28);touch-action:none}#minic{touch-action:none;filter:drop-shadow(0 8px 26px rgba(0,0,0,.6))}#minix{position:absolute;right:calc(14px + var(--sr));top:calc(12px + var(--st));min-height:46px;padding:0 16px;border-radius:8px;border:1px solid rgba(240,238,226,.6);background:rgba(8,12,14,.82);color:#f7f5ea;font:700 17px var(--ui)}body.mini #hh,body.mini #act,body.mini #dots,body.mini #way,body.mini #goal,body.mini #say,body.mini #stick,body.mini #lamp,body.mini #mbtn{display:none!important}#hh i{font-style:normal;color:#f6d24a;font-size:19px}#mini>p,#minib{display:none}#mini.d3{background:none;padding:0!important}#mini.d3 #minic{display:none}#mini.d3>p:not([hidden]){display:block;position:absolute;margin:0;font:700 20px/1.35 var(--ui);color:#fff6e0;text-shadow:0 1px 5px #000,0 0 12px #000;pointer-events:none}#mini.d3 #minit{left:calc(16px + var(--sl));top:calc(14px + var(--st));background:rgba(4,7,9,.66);padding:7px 14px;border-radius:8px;max-width:40vw}#mini.d3 #minin{right:calc(118px + var(--sr));top:calc(18px + var(--st));font-size:24px;color:#f6d24a}#mini.d3 #miniw{left:50%;top:calc(12px + var(--st));transform:translateX(-50%);background:#b8392b;border-radius:16px;padding:5px 16px;font-size:18px}#mini.d3 #minig{left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(28,62,38,.94);border:2px solid #d9efc9;border-radius:12px;padding:8px 34px;font-size:32px}#mini.d3 #minib:not([hidden]){display:block;position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);width:min(46vw,420px);height:16px;border-radius:9px;background:rgba(4,7,9,.72);border:1.5px solid rgba(240,238,226,.55);overflow:hidden;pointer-events:none}#minib i{display:block;height:100%;width:0;background:linear-gradient(#8fd49a,#4f9a62)}#mini.d3.warn{box-shadow:inset 0 0 0 5px rgba(190,40,28,.75),inset 0 0 46px rgba(190,40,28,.45)}@media (orientation:portrait){#minix{top:auto;bottom:calc(40px + var(--sb));right:50%;transform:translateX(50%)}}
 .two2{width:100%}#mpanel .two2 h2{font-size:22px;margin:0;color:#e4e5da}#mpanel p.gn{font:700 36px/1.25 var(--ui);color:#f7e6bd;margin:0 0 8px}#mpanel p.cr .rb{width:26px;height:26px;margin-right:12px}.two2 .lead .rb{margin-right:9px;vertical-align:-2px}.sc{list-style:none;margin:0;padding:0!important}#mpanel .sc li{display:flex;align-items:center;gap:10px;margin:0;padding:6px 0;border-bottom:1px solid var(--line);font:19px/1.35 var(--ui)}.sc em{font:500 15px var(--ui);margin-left:8px;color:#f6d875}.sc small{margin-left:auto;font:16px var(--ui);color:#a9c8a8}.sc b{min-width:2em;text-align:right;font-size:23px;font-variant-numeric:tabular-nums}.sc span:has(+b){margin-right:auto}
 #hcount{position:fixed;inset:0;z-index:12;background:#020304;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}#hcount p{font:22px var(--ui);margin:0;color:#e4e5da}#hcount b{font:700 88px/1.2 var(--ui);color:#f7e6bd;font-variant-numeric:tabular-nums}
@@ -274,7 +274,7 @@ body.room #mpanel{z-index:30}body.room #mbtn{display:none!important}body.hunt #b
   <p class="keys" id="keys"></p></div></div>
 <div class="sheet" id="mconf" hidden><h2>重新開始？</h2><p>會回到下雨的那一晚，從頭玩起。看過的結局和回憶都會留著。</p><button class="wide main" id="mcy">重新開始</button><button class="wide" id="mcn">不要，回去</button></div></div>
 <div id="cut" hidden role="dialog" aria-label="短片"><video id="cutv" muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-hidden="true" tabindex="-1"></video><button id="cuttap" hidden>點一下，繼續看</button><button id="cutskip">跳過</button></div>
-<div id="hmask" aria-hidden="true" hidden></div><div id="hst" role="status" hidden></div><button id="hfk" type="button" hidden>假裝回頭</button><div id="hfz" role="status" hidden><p>被暫停了</p><b>5</b></div><div id="hinv" aria-hidden="true" hidden></div><div id="hear" role="status" hidden><i><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M20 3 37 26 20 19 3 26Z"/></svg></i><p></p></div><div id="hb" hidden><button type="button" id="hbp" hidden><small></small>暫停<b></b></button><button type="button" id="hbl" hidden><small></small>鎖門<b></b></button><button type="button" id="hbk" hidden><small></small>關燈<b></b></button><button type="button" id="hbs" hidden><small></small><span></span><b></b></button><button type="button" id="hbd"><small></small>衝刺<b></b></button></div><div id="mini" role="dialog" aria-label="小任務" hidden><canvas id="minic"></canvas><p id="minit"></p><p id="minin" hidden></p><p id="miniw" role="status" hidden>鈴鐺聲靠近</p><div id="minib" hidden><i></i></div><p id="minig" hidden>好了！</p><button type="button" id="minix">先不做</button></div><div id="hev" role="status" aria-live="polite" hidden></div><div id="hpeek" aria-hidden="true" hidden></div><div id="hh" hidden></div><div id="hcount" role="status" hidden><p>閉上眼睛，數到一百</p><b></b></div>
+<div id="hmask" aria-hidden="true" hidden></div><div id="hst" role="status" hidden></div><button id="hfk" type="button" hidden>假裝回頭</button><div id="hfz" role="status" hidden><p>被暫停了</p><b>5</b></div><div id="hinv" aria-hidden="true" hidden></div><div id="hear" role="status" hidden><i><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M20 3 37 26 20 19 3 26Z"/></svg></i><p></p></div><div id="hb" hidden><button type="button" id="hbp" hidden><small></small>暫停<b></b></button><button type="button" id="hbl" hidden><small></small>鎖門<b></b></button><button type="button" id="hbk" hidden><small></small>關燈<b></b></button><button type="button" id="hbs" hidden><small></small><span></span><b></b></button><button type="button" id="hbj" hidden>跳下去</button><button type="button" id="hbd"><small></small>衝刺<b></b></button></div><div id="mini" role="dialog" aria-label="小任務" hidden><canvas id="minic"></canvas><p id="minit"></p><p id="minin" hidden></p><p id="miniw" role="status" hidden>鈴鐺聲靠近</p><div id="minib" hidden><i></i></div><p id="minig" hidden>好了！</p><button type="button" id="minix">先不做</button></div><div id="hev" role="status" aria-live="polite" hidden></div><div id="hpeek" aria-hidden="true" hidden></div><div id="hh" hidden></div><div id="hcount" role="status" hidden><p>閉上眼睛，數到一百</p><b></b></div>
 <div id="dark" hidden></div>
 <div id="fview" role="alert" hidden><img id="fwin" alt="月亮先生站在窗戶外面，看著裡面"><p></p></div>
 <div id="mstar" role="status" aria-live="polite" hidden></div>
@@ -285,40 +285,40 @@ body.room #mpanel{z-index:30}body.room #mbtn{display:none!important}body.hunt #b
 <div class="screen" id="fatal" hidden><h2>場景開不起來</h2><p id="ferr"></p></div>
 <button id="mbtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="#f7f5ea" stroke-width="2.3" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>選單</button>
 <script>window.STAR_ROOM='wss://ai-game-playground.yutsai862162.workers.dev/';window.STAR_ONLY=1</script>
-<script src="js/hold.js?v=ca7a31cb"></script>
-<script src="js/engine.js?v=ca7a31cb"></script>
-<script src="js/audio.js?v=ca7a31cb"></script>
-<script src="js/places.js?v=ca7a31cb"></script>
-<script src="js/wind.js?v=ca7a31cb"></script>
-<script src="js/rain.js?v=ca7a31cb"></script>
-<script src="js/watch.js?v=ca7a31cb"></script>
-<script src="js/log.js?v=ca7a31cb"></script>
-<script src="js/fake.js?v=ca7a31cb"></script>
-<script src="js/girl.js?v=ca7a31cb"></script>
-<script src="js/anime.js?v=ca7a31cb"></script>
-<script src="js/moon.js?v=ca7a31cb"></script>
-<script src="js/dawn.js?v=ca7a31cb"></script>
-<script src="js/props.js?v=ca7a31cb"></script>
-<script src="js/hands.js?v=ca7a31cb"></script>
-<script src="js/dolls.js?v=ca7a31cb"></script><script src="js/puzzle.js?v=ca7a31cb"></script>
-<script src="js/cut.js?v=ca7a31cb"></script>
-<script src="js/guide.js?v=ca7a31cb"></script>
-<script src="js/scare.js?v=ca7a31cb"></script>
-<script src="js/more.js?v=ca7a31cb"></script>
-<script src="js/bus.js?v=ca7a31cb"></script>
-<script src="js/intro.js?v=ca7a31cb"></script>
-<script src="js/net.js?v=ca7a31cb"></script>
-<script src="js/cast.js?v=ca7a31cb"></script>
-<script src="js/warp.js?v=ca7a31cb"></script>
-<script src="js/mp.js?v=ca7a31cb"></script>
-<script src="js/tag.js?v=ca7a31cb"></script>
-<script src="js/mini.js?v=ca7a31cb"></script>
-<script src="js/mini3.js?v=ca7a31cb"></script>
-<script src="js/plaza.js?v=ca7a31cb"></script>
-<script src="js/zone.js?v=ca7a31cb"></script>
-<script src="js/wet.js?v=ca7a31cb"></script>
-<script src="js/hunt.js?v=ca7a31cb"></script>
-<script src="js/main.js?v=ca7a31cb"></script>
-<script src="shell.js?v=ca7a31cb"></script>
+<script src="js/hold.js?v=7b57f886"></script>
+<script src="js/engine.js?v=7b57f886"></script>
+<script src="js/audio.js?v=7b57f886"></script>
+<script src="js/places.js?v=7b57f886"></script>
+<script src="js/wind.js?v=7b57f886"></script>
+<script src="js/rain.js?v=7b57f886"></script>
+<script src="js/watch.js?v=7b57f886"></script>
+<script src="js/log.js?v=7b57f886"></script>
+<script src="js/fake.js?v=7b57f886"></script>
+<script src="js/girl.js?v=7b57f886"></script>
+<script src="js/anime.js?v=7b57f886"></script>
+<script src="js/moon.js?v=7b57f886"></script>
+<script src="js/dawn.js?v=7b57f886"></script>
+<script src="js/props.js?v=7b57f886"></script>
+<script src="js/hands.js?v=7b57f886"></script>
+<script src="js/dolls.js?v=7b57f886"></script><script src="js/puzzle.js?v=7b57f886"></script>
+<script src="js/cut.js?v=7b57f886"></script>
+<script src="js/guide.js?v=7b57f886"></script>
+<script src="js/scare.js?v=7b57f886"></script>
+<script src="js/more.js?v=7b57f886"></script>
+<script src="js/bus.js?v=7b57f886"></script>
+<script src="js/intro.js?v=7b57f886"></script>
+<script src="js/net.js?v=7b57f886"></script>
+<script src="js/cast.js?v=7b57f886"></script>
+<script src="js/warp.js?v=7b57f886"></script>
+<script src="js/mp.js?v=7b57f886"></script>
+<script src="js/tag.js?v=7b57f886"></script>
+<script src="js/mini.js?v=7b57f886"></script>
+<script src="js/mini3.js?v=7b57f886"></script>
+<script src="js/plaza.js?v=7b57f886"></script>
+<script src="js/zone.js?v=7b57f886"></script>
+<script src="js/wet.js?v=7b57f886"></script>
+<script src="js/hunt.js?v=7b57f886"></script>
+<script src="js/main.js?v=7b57f886"></script>
+<script src="shell.js?v=7b57f886"></script>
 </body>
 </html>
