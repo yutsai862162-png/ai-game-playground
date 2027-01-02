@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>星星樂園 測試版</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#05080b">
+<style>html,body{height:100%;margin:0;background:#05080b;color:#f4f2e8;font:20px/1.6 sans-serif}p{position:fixed;inset:0;margin:auto;height:2em;text-align:center}</style></head>
+<body><p>正在打開測試版</p>
+<script>
+// 測試版：每次打開都直接讀正式版（star/tag）最新的程式和場景，只在前後各加一個檔案，所以正式版更新，這裡就跟著更新
+(async () => {
+  const V = '0102-2001', here = new URL('./', location.href).href, base = new URL('../tag/', location.href).href;
+  try {
+    const r = await fetch(base + 'index.html', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); let h = await r.text(); const d = new Date(r.headers.get('last-modified') || Date.now()), p = n => String(n).padStart(2, '0'), id = (/js\/hunt\.js\?v=(\w{4})/.exec(h) || [])[1] || '';
+    window.TRY = { v: V, sv: p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()), live: p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + (id ? '（' + id + '）' : ''), hide: 'BE' };
+    h = h.replace('<head>', '<head><base href="' + base + '">').replace(/<title>[^<]*/, '<title>星星樂園 測試版').replace(/<link rel="manifest"[^>]*>/, '').replace(/(apple-mobile-web-app-title" content=")[^"]*/, '$1星星測試版');
+    const a = h.replace(/<script>window\.STAR_ROOM[^<]*<\/script>/, '<script src="' + here + 'pre.js?v=' + V + '"><\/script>'); if (a === h) throw new Error('入口');
+    h = a.replace(/<\/body>/, '<script src="' + here + 'try.js?v=' + V + '"><\/script></body>'); document.open(); document.write(h); document.close();
+  } catch (e) { document.querySelector('p').textContent = '沒有打開，看看網路，再重新整理一次。（' + e.message + '）'; }
+})();
+</script></body></html>
