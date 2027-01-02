@@ -78,7 +78,7 @@ float z=mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),
   const put = (k, x, y, z, yaw, rx = 0, rz = 0) => { k.visible = true; k.position.set(x, y, z); k.rotation.set(rx, yaw, rz, 'YXZ'); };
   const line = (t, P) => { let i = 0; while (i < P.length - 2 && t > P[i + 1][0]) i++; const a = P[i], b = P[i + 1], k = cl((t - a[0]) / (b[0] - a[0])); return a.map((v, j) => mix(v, b[j], k)); };
   function act(t, dt) {
-    const [y, u, x] = X.kids, o = O, run = (k, sp) => { k.ph = (k.ph || 1) + dt * sp; k.pose(k.ph); }, rest = k => { k.pose(k.ph = 1); }, hop = (f, h) => Math.abs(Math.sin(t * f)) * h;
+    const [y, u, x] = X.kids, o = O, run = (k, sp) => { k.ph = (k.ph || 1) + dt * sp * .86;  k.pose(k.ph); }, rest = k => { k.pose(k.ph = 1); }, hop = (f, h) => Math.abs(Math.sin(t * f)) * h;
     for (const k of X.kids) { if (k.sh) k.sh.visible = true; k.scale.setScalar(k.s0); }
     if (t < 4.5) {
       const pk = sm(1.0, 1.35, t) * (1 - sm(1.95, 2.3, t)); put(y, o[0] + 2.1, 0, -2.5, mix(Math.PI * .80, Math.PI * .02, pk), .14 * (1 - pk), .12 * pk); rest(y);

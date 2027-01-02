@@ -237,3 +237,5 @@ Multiplayer opening film: generated for this game with Higgsfield Anime Studio (
 Opening film music, and the piano in the landing sound: generated for this game with ElevenLabs Music v2.5 through Higgsfield (AI generated, not a recording); the slowed, detuned ending was made for this game
 Plucked cello in the landing sound: VSCO 2 Community Edition (github.com/sgossner/VSCO-2-CE), CC0 1.0
 Three anime style player characters: 3D shapes generated through Higgsfield from original character drawings, then repainted, rigged and animated for this game
+Walking and running of the three anime style characters (modified: retargeted to their own leg length, made symmetrical): CMU Graphics Lab Motion Capture Database, clips 07_12 and 09_09, BVH conversion by Bruce Hahne (cgspeed). Free to use in games; the motion files themselves may not be resold
+  The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
