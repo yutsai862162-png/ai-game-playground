@@ -50,7 +50,7 @@
   };
   let fl = 1, flT = 0, last = 0, acc = [], t0 = 0;
   G.flicker = (dt, t) => { const k = P[cur].flicker; flT -= dt; if (k === 'tube') { if (flT <= 0) { const r = Math.random(); fl = r < .55 ? 1 : r < .8 ? .12 : .55; flT = fl === 1 ? .4 + Math.random() * 3.2 : .03 + Math.random() * .10; audio.lampHum && audio.lampHum(fl); if (fl < .2 && Math.hypot(pl.x - 1.3, pl.z + 6.75) < 14) audio.burst({ f: 2400, q: 5, d: .02, p: .05, wet: .5 }); } } else if (k === 'bulb') fl = .82 + .12 * Math.sin(t * 9) * Math.sin(t * 3.1) + (Math.sin(t * .7) > .96 ? -.55 : 0); else fl = .9 + .1 * Math.sin(t * 13) * Math.sin(t * 2.3); return fl; };
-  let rz = 0;
+  let rz = 0, cv0 = 0;
   function frame(ms) {
     requestAnimationFrame(frame); if (!E || !cur || document.hidden || G.frozen || G.watching || !playing) return; if (rz) { rz = 0; resize(); } const t = ms / 1000, dt = Math.min(.05, t - last || .016); last = t; const c = P[cur];
     const dn = G.dawn.on; E.U.uFlick.value = dn ? G.dawn.flick() : G.flicker(dt, t); E.renderer.toneMappingExposure = (dn ? G.dawn.look(cur).exp : c.exp) * set.bri / 100;
@@ -59,7 +59,7 @@
     G.H.cam(dt, E.cam); if (playing) { if (!paused) goalUp(0, dt); G.guide.tick(dt); }
     if (cur === 'park') { const d = Math.hypot(x, z + 30); audio.boxGain = playing && (!G.dawn.on || G.dawn.dbg.lit()) ? Math.max(0, Math.min(1, 1.5 - d / 26)) : 0; audio.boxPan = Math.sin(Math.atan2(x, z + 30) + Math.PI - yaw) * -.7; }
     if (cur === 'street') { const d = Math.hypot(x + 5.6, z + 1.9); audio.tick = playing ? Math.max(0, 1 - d / 9) : 0; }
-    G.windOn = playing && !paused; G.update && G.update(dt, t); if (dn && !paused) G.dawn.tick(dt, t); if (G.quest && $('menu').hidden) G.quest.tick(dt, t); if (!cur || G.warp && G.warp.vid && G.cut.on) return; E.render(t);
+    G.windOn = playing && !paused; G.update && G.update(dt, t); if (dn && !paused) G.dawn.tick(dt, t); if (G.quest && $('menu').hidden) G.quest.tick(dt, t); if (!cur || G.warp && G.warp.vid && G.cut.on) return; if (G.quest && G.quest.cover && G.quest.cover()) { if (ms - cv0 < 1400) return; cv0 = ms; E.render(t); return; } E.render(t);
     if (playing) { acc.push(dt); if (acc.length > 90) { const m = acc.reduce((a, b) => a + b) / acc.length; acc = []; if (m > 1 / 38 && scale > .6) { scale = Math.max(.6, scale - .12); rz = 1; } else if (m > 1 / 34 && set.q !== 'low') { set.q = set.q === 'high' ? 'mid' : 'low'; scale = .85; qs(); rz = 1; } } }
   }
   const stick = $('stick'), nub = stick.firstElementChild, view = $('view'); let locked = false, drag = null;

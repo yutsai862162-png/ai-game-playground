@@ -133,20 +133,22 @@ L+=uAmb*(.75+.35*N.y);
   if(!(col.r>=0.&&col.g>=0.&&col.b>=0.)) col=uFogC*uDim; gl_FragColor=vec4(col,1.);
 }`;
   const loader = new T.TextureLoader();
+  // 載入的時候分段做，每一段讓出來一下，畫面和按鈕才不會卡住
+  let at0 = 0; const air = () => { const n = performance.now(); if (n - at0 < 10) return; return new Promise(r => setTimeout(() => { at0 = performance.now(); r(); })); };
   E.openPack = async function (url, on) {
     const r = await fetch(url); if (r.ok === false) throw new Error(url + ' ' + r.status); let t;
     if (r.body && r.body.getReader) { const rd = r.body.getReader(), L = []; let n = 0; for (; ;) { const { done, value } = await rd.read(); if (done) break; L.push(value); n += value.length; on && on(n); } t = await new Blob(L).text(); } else t = await r.text();
-    const J = JSON.parse(t); t = null; const B = new Uint8Array(J.n), s = J.d, C = 1 << 18; for (let i = 0, o = 0; i < s.length; i += C) { const x = atob(s.substr(i, C)); for (let k = 0; k < x.length; k++) B[o++] = x.charCodeAt(k); }
+    const J = JSON.parse(t); t = null; const B = new Uint8Array(J.n), s = J.d, C = 1 << 18; for (let i = 0, o = 0; i < s.length; i += C) { await air(); const x = atob(s.substr(i, C)); for (let k = 0; k < x.length; k++) B[o++] = x.charCodeAt(k); }
     const H = J.h, u8 = f => B.subarray(H[f][0], H[f][0] + H[f][1]); return { has: f => f in H, u8, json: f => JSON.parse(new TextDecoder().decode(u8(f))), buf: f => u8(f).slice().buffer };
   };
   E.unfz = async (u8, F) => {
     const s = new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), O = new ArrayBuffer(F.n); let p = 0;
     for (const [off, n, b, st, m, ref] of F.p) {
       const r = n / st, I = b === 1 ? Uint8Array : b === 2 ? Uint16Array : Uint32Array, V = new (m === 3 ? Float32Array : I)(O, off, n), R = m === 4 ? new I(O, ref, n) : null;
-      for (let c = 0; c < st; c++, p += r * b) for (let i = 0, a = 0, k = c; i < r; i++, k += st) {
+      for (let c = 0; c < st; c++, p += r * b) { await air(); for (let i = 0, a = 0, k = c; i < r; i++, k += st) {
         let x = s[p + i]; if (b > 1) x |= s[p + r + i] << 8; if (b > 2) x |= s[p + 2 * r + i] << 16 | s[p + 3 * r + i] << 24;
         if (m === 0) V[k] = x; else if (m === 2) { V[k] = a - x; if (!x) a++; } else { a = a + ((x >>> 1) ^ -(x & 1)) | 0; V[k] = m === 3 ? a / 2048 : m === 4 ? a + R[k] : a; }
-      }
+      } }
     }
     return O;
   };
@@ -168,19 +170,19 @@ L+=uAmb*(.75+.35*N.y);
     const box = new T.Box3(), v = new T.Vector3();
     const SC = {}, sh = [];
     for (const g of J.groups) {
-      const m = J.mats[g.m], def = {}, u = { uCol: { value: new T.Color(...(m.avg || [.5, .5, .5])) }, uMet: { value: m.metal || 0 } }; let ex = {};
+      await air(); const m = J.mats[g.m], def = {}, u = { uCol: { value: new T.Color(...(m.avg || [.5, .5, .5])) }, uMet: { value: m.metal || 0 } }; let ex = {};
       if (m.emit) { def.EMIT = cfg.flick && cfg.flick.includes(g.m) ? 'uFlick' : '1.'; u.uEmi = { value: new T.Color(...m.emit) }; }
       else { if (MT[g.m]) { def.TEX = 1; u.map = { value: MT[g.m][0] }; u.nmap = { value: MT[g.m][1] }; u.uSize = { value: new T.Vector2(m.size[0], m.size[1]) }; } if (cfg.mix === g.m) def.MIXT = 1; if (m.alpha) def.ALPHA = '.35'; if (g.m === 'glass') { def.GLASS = 1; delete def.ALPHA; ex = { transparent: true, depthWrite: false }; }
         if (g.p >= 0) { def.LM = 1; u.lmA = { value: LM[g.p][0] }; if (J.flicker) { def.LMB = 1; u.lmB = { value: LM[g.p][1] }; } } if (cfg.floor && cfg.floor.includes(g.m) && g.p >= 0) { def.FLOOR = 1; if (cfg.pud) def.PUD = 1; if (cfg.rain && g.m === 'road') def.RAIN = 1; } }
       const mt = E.mat(def, u, ex), cells = {}; const ix = at.idx, ps = at.pos, CZ = g.n > 12000 ? (cfg.cell || 12) : g.n > 2400 ? 36 : 400;
       for (let i = g.s; i < g.s + g.n; i += 3) { const a = ix[i] * 4; const x = J.lo[0] + ps[a] / 65535 * s[0], z = J.lo[2] + ps[a + 2] / 65535 * s[2]; const k = Math.floor(x / CZ) + '_' + Math.floor(z / CZ); (cells[k] = cells[k] || []).push(ix[i], ix[i + 1], ix[i + 2]); if (!m.emit && g.m !== 'glass' && !(cfg.nosh && cfg.nosh.includes(g.m))) { const q = Math.floor(x / 9) + '_' + Math.floor(z / 9); (SC[q] = SC[q] || []).push(ix[i], ix[i + 1], ix[i + 2]); } }
       for (const k in cells) {
-        const ge = new T.BufferGeometry(); for (const a in att) ge.setAttribute(a, att[a]); ge.setIndex(new T.BufferAttribute(new Uint32Array(cells[k]), 1)); box.makeEmpty();
+        await air(); const ge = new T.BufferGeometry(); for (const a in att) ge.setAttribute(a, att[a]); ge.setIndex(new T.BufferAttribute(new Uint32Array(cells[k]), 1)); box.makeEmpty();
         for (const q of cells[k]) box.expandByPoint(v.set(ps[q * 4] / 65535, ps[q * 4 + 1] / 65535, ps[q * 4 + 2] / 65535)); ge.boundingBox = box.clone(); ge.boundingSphere = box.getBoundingSphere(new T.Sphere());
         const me = new T.Mesh(ge, mt); me.position.set(...J.lo); me.scale.set(...s); me.name = g.m; me.userData.floor = !!def.FLOOR; me.userData.tiny = g.n < 900 || (cfg.nosh && cfg.nosh.includes(g.m)); me.userData.r = g.r; me.userData.solid = !m.emit && g.m !== 'glass'; if (g.m === 'glass') me.renderOrder = 5; grp.add(me); grp.meshes.push(me);
       }
     }
-    for (const k in SC) { const ge = new T.BufferGeometry(); ge.setAttribute('position', att.position); ge.setIndex(new T.BufferAttribute(new Uint32Array(SC[k]), 1)); box.makeEmpty(); for (const q of SC[k]) box.expandByPoint(v.set(at.pos[q * 4] / 65535, at.pos[q * 4 + 1] / 65535, at.pos[q * 4 + 2] / 65535)); ge.boundingBox = box.clone(); ge.boundingSphere = box.getBoundingSphere(new T.Sphere()); const me = new T.Mesh(ge, depthMat); me.position.set(...J.lo); me.scale.set(...s); sh.push(me); }
+    for (const k in SC) { await air(); const ge = new T.BufferGeometry(); ge.setAttribute('position', att.position); ge.setIndex(new T.BufferAttribute(new Uint32Array(SC[k]), 1)); box.makeEmpty(); for (const q of SC[k]) box.expandByPoint(v.set(at.pos[q * 4] / 65535, at.pos[q * 4 + 1] / 65535, at.pos[q * 4 + 2] / 65535)); ge.boundingBox = box.clone(); ge.boundingSphere = box.getBoundingSphere(new T.Sphere()); const me = new T.Mesh(ge, depthMat); me.position.set(...J.lo); me.scale.set(...s); sh.push(me); }
     grp.shadow = new T.Group(); sh.forEach(m => grp.shadow.add(m));
     grp.J = J; if (pk.has('grass.json')) G.grass(E, grp, pk.json('grass.json')); if (cfg.wind && G.wind) G.wind(E, grp, at, J); if (cfg.rain && G.rain) G.rain(E, grp); return grp;
   };
